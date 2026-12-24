@@ -177,7 +177,7 @@ function offerLast() {
   $('last').querySelector('span').innerHTML = `Your last report: ${esc(pretty(s.report.home))}<span class="wide">, ${new Date(s.at).toLocaleDateString('en', { month: 'long', day: 'numeric' })}</span>`;
 }
 $('last-open').onclick = () => { const s = saved('sl-report'); if (!s) return offerLast(); run++; openSaved(s); if (found.length) step('pick'); step('report', false, s.at); };
-$('forget').onclick = () => { ['sl-report', 'sl-pages', 'sl-url', 'sl-voice'].forEach((k) => { try { localStorage.removeItem(k); } catch {} }); try { sessionStorage.removeItem('sl-place'); } catch {} $('url').value = ''; offerLast(); $('forgot').textContent = 'Deleted from this browser.' + (report ? ' The report on screen stays until you leave it.' : ''); if (report) delete report.id; };
+$('forget').onclick = () => { ['sl-report', 'sl-pages', 'sl-url', 'sl-voice', 'sl-whom'].forEach((k) => { try { localStorage.removeItem(k); } catch {} }); try { sessionStorage.removeItem('sl-place'); } catch {} $('url').value = ''; offerLast(); $('forgot').textContent = 'Deleted from this browser.' + (report ? ' The report on screen stays until you leave it.' : ''); if (report) delete report.id; };
 
 // ---- 1. home page ----
 $('ask').addEventListener('submit', async (e) => {
@@ -339,6 +339,7 @@ async function check(fromReport) {
 // ---- 4. report ----
 function draw(chosen, ideas) {
   const { findings, pages, skipped } = report; picks = chosen || new Set(findings.filter((f) => CHECKS[f.id].pri === 'critical').slice(0, START_FIXES).map((f) => f.id));
+  const w = saved('sl-whom'); if (w?.home === report.home) $('whom').value = w.text; else if (whomHome !== report.home) $('whom').value = ''; whomHome = report.home;
   liked = ideas || new Set(); drawIdeas(); show('report');
   const by = (p) => findings.filter((f) => CHECKS[f.id].pri === p), c = by('critical').length;
   $('h-report').textContent = !pages.length ? 'We couldn’t check this site' : c ? `${plural(c, 'thing')} to fix first` : findings.length ? 'Nothing critical found' : scores(findings, pages.length, undefined, report.checks).all === null ? 'We could only check part of this site' : report.limits.faint?.length ? `${plural(report.limits.faint.length, 'thing')} to look at yourself` : `No problems found on ${pages.length === 1 ? 'this page' : `these ${pages.length} pages`}, in what we could measure`;
@@ -522,14 +523,18 @@ function cheer() {
   li.querySelector('p').textContent = [say[0].replace('{who}', who).replace('{passed}', one ? 'passes' : 'pass'), ...gaps, say[1].replace('{left}', calls === 1 ? 'There’s one suggestion' : `There are ${calls} suggestions`)].join(' ');
   li.querySelector('a').href = calls ? '#g-call' : '#prompt'; li.querySelector('a').textContent = calls ? 'See what’s optional' : 'See my prompt';
 }
+// Who the site is for, in the person's own words. It's kept with the site's address, so another site starts empty.
+let whomHome = '';
+$('whom').oninput = () => { if (report.id) store.set('sl-whom', JSON.stringify({ home: report.home, text: $('whom').value })); update(); };
 $('judge').onchange = (e) => { e.target.checked ? judge.add(e.target.value) : judge.delete(e.target.value); update(); };
 
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('out').value); copiedText = $('out').value; const left = report.findings.filter((f) => CHECKS[f.id].pri === 'critical' && !picks.has(f.id)).length; $('copied').textContent = `Copied. Paste it into your AI, make the changes, then come back and check again.${left ? ` ${left === 1 ? '1 more critical fix is' : `${left} more critical fixes are`} waiting, and we’ll pick the next ones for you then.` : ''}`; } catch { $('out').focus(); $('out').select(); $('copied').textContent = 'Your browser blocked copying. The text is selected, so copy it by hand.'; } };
 
 function writePrompt() {
-  const chosen = report.findings.filter((f) => picks.has(f.id)), asks = JUDGMENT.filter((j) => judge.has(j.id)), ideas = (report.ideas?.offer || []).filter((i) => liked.has(i.id));
+  const chosen = report.findings.filter((f) => picks.has(f.id)), asks = JUDGMENT.filter((j) => judge.has(j.id)), ideas = (report.ideas?.offer || []).filter((i) => liked.has(i.id)), whom = $('whom').value.trim().replace(/\s+/g, ' ');
   if (!chosen.length && !asks.length && !ideas.length) return 'Tick at least one suggestion above, and your prompt will appear here.';
-  const out = [`I'm improving my website, ${report.home}. ${chosen.length ? `A UX check of ${plural(report.pages.length, 'page')} found ${chosen.length === 1 ? 'the problem below. Please fix it' : 'the problems below. Please fix them, starting at the top'}.` : ideas.length ? 'Please help me make it feel more dynamic.' : 'Please review it for me.'}`, '',
+  const out = [`I'm improving my website, ${report.home}. ${chosen.length ? `A UX check of ${plural(report.pages.length, 'page')} found ${chosen.length === 1 ? 'the problem below. Please fix it' : 'the problems below. Please fix them, starting at the top'}.` : ideas.length ? 'Please help me make it feel more dynamic.' : 'Please review it for me.'}`,
+    ...(whom ? ['', `Who my site is for: ${whom}`, 'Keep these people in mind when you suggest wording, design or anything else.'] : []), '',
     'How to work:', '- If you can’t see or edit my site’s code, tell me which files or pages to paste first.',
     '- Keep my design, brand colors, wording and features the same except where a fix' + (ideas.length ? ' or idea' : '') + ' needs a change.',
     '- When a problem appears on many pages, fix it once in the shared code (template, component or stylesheet).',

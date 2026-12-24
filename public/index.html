@@ -96,6 +96,7 @@
       <p>We write this from what you tick. Copy it, then paste it into the AI you’re building your website with: Claude, Gemini, ChatGPT or another.</p>
       <div class="promptgrid">
         <div class="inside"><h3>What’s in your prompt</h3>
+          <div class="whom"><label for="whom">Who is your site for? <span>(optional)</span></label><p class="help" id="whom-help">For example, “busy parents looking for birthday cakes”. It helps your AI give advice that fits them.</p><input id="whom" type="text" maxlength="200" autocomplete="off" aria-describedby="whom-help"></div>
           <h4 id="fix-head" tabindex="-1"></h4><p id="fix-many" class="help">That’s a lot for one go. Three to five at a time are easier to check, and you can come back for the rest.</p><ol id="fix-list"></ol><p id="fix-none"></p>
         <fieldset id="judge"><legend>Questions for your AI</legend><p class="help">These need judgment, so this tool can’t measure them. Tick the ones you want to ask.</p></fieldset></div>
         <div><label for="out" class="sr">Prompt text</label><textarea id="out" readonly rows="18"></textarea><button class="go" id="copy" type="button">Copy the prompt</button><span id="copied" role="status"></span><div class="then" id="more-pages"><p>Ready for more pages? Copy your prompt first, because a new check replaces this report.</p><button type="button" class="quiet" data-next></button></div><div class="then" id="then"><p>Made the changes and put them online? See what’s better.</p><button type="button" class="quiet" data-recheck></button></div></div>
@@ -113,7 +114,7 @@
     <li><b>The address you enter</b> goes to our small server on Cloudflare, along with the pages and links we check. It opens those public pages, plus one made-up address to see how the site handles a missing page, and passes them back to your browser. Some pages are opened in Cloudflare’s own web browser first. Our server saves none of it.</li>
     <li><b>The checking happens in your browser.</b> It loads pictures and fonts straight from the website you’re checking, the same as if you had visited it. The lettering on this page comes from Google Fonts.</li>
     <li><b>Your internet address</b> is seen by those companies, as it is on any website. Our server uses it only to stop one person making too many requests at once.</li>
-    <li><b>Saved in this browser only:</b> your last address, feedback style, page list, and latest report with your place in it and what changed since the one before. Your prompt goes nowhere until you copy and paste it.</li>
+    <li><b>Saved in this browser only:</b> your last address, feedback style, page list, who you say your site is for, and latest report with your place in it and what changed since the one before. Your prompt goes nowhere until you copy and paste it.</li>
     <li><b>The contact form</b> is separate and run by Google. If you send it, your answers are saved there so we can read them. Your name and email are optional, and we use your email only to reply. We can’t see your report.</li></ul>
     <button type="button" class="quiet" id="forget">Delete what’s saved in this browser</button> <span id="forgot" role="status"></span></details>
 </div></footer>
