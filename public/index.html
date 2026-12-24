@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Look: a UX check for your website</title>
+<meta name="description" content="Enter your website address and get plain-language suggestions, the reason behind each one, and a prompt your AI can use to fix them.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='32' height='32'%3E%3Crect width='32' height='32' rx='7' fill='%235637cf'/%3E%3Ccircle cx='9.3' cy='16' r='6.3' fill='%23fff'/%3E%3Ccircle cx='9.3' cy='16' r='3.465' fill='%2314121f'/%3E%3Ccircle cx='10.56' cy='14.614' r='1.071' fill='%23fff'/%3E%3Ccircle cx='22.7' cy='16' r='6.3' fill='%23fff'/%3E%3Ccircle cx='22.7' cy='16' r='3.465' fill='%2314121f'/%3E%3Ccircle cx='23.96' cy='14.614' r='1.071' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main content</a>
+<header class="top"><div class="wrap"><a class="brand" href="./" aria-label="Second Look"><svg aria-hidden="true" focusable="false" viewBox="0 -1330 2420 1342" ><g fill="#fff"><g transform="translate(24 -790) scale(.65)"><path transform="translate(0 0)" d="M323 10Q248 10 189 -7Q131 -24 86 -56Q42 -88 7 -131L123 -262Q173 -197 226 -175Q279 -154 329 -154Q351 -154 369 -159Q387 -163 396 -174Q406 -184 406 -200Q406 -214 398 -224Q390 -234 376 -242Q362 -249 345 -255Q328 -261 311 -264Q294 -268 278 -272Q219 -285 175 -305Q131 -325 101 -353Q72 -380 58 -416Q43 -452 43 -497Q43 -546 66 -587Q89 -628 127 -657Q165 -687 215 -703Q264 -718 318 -718Q392 -718 444 -704Q496 -689 532 -662Q567 -635 593 -599L475 -485Q454 -508 430 -523Q405 -538 379 -546Q353 -553 326 -553Q301 -553 282 -548Q264 -543 254 -533Q244 -524 244 -508Q244 -494 255 -483Q266 -473 283 -466Q300 -459 320 -454Q339 -450 355 -447Q410 -436 456 -419Q501 -401 535 -375Q569 -348 587 -310Q605 -272 605 -221Q605 -146 568 -94Q530 -43 467 -16Q403 10 323 10ZM965 10Q874 10 808 -26Q742 -61 706 -124Q670 -186 670 -266Q670 -326 690 -377Q710 -428 746 -466Q782 -503 832 -524Q881 -544 940 -544Q998 -544 1046 -524Q1093 -504 1128 -467Q1162 -430 1181 -380Q1199 -330 1197 -270L1196 -228H776L753 -321H1047L1029 -301V-320Q1029 -342 1017 -358Q1006 -375 987 -384Q968 -393 944 -393Q910 -393 887 -379Q865 -366 853 -341Q841 -316 841 -281Q841 -241 858 -212Q874 -183 907 -167Q939 -151 986 -151Q1017 -151 1041 -159Q1064 -167 1091 -187L1177 -66Q1142 -38 1107 -22Q1071 -5 1036 2Q1001 10 965 10ZM1532 10Q1453 10 1390 -26Q1328 -62 1292 -124Q1256 -187 1256 -267Q1256 -347 1292 -410Q1328 -472 1390 -508Q1453 -544 1532 -544Q1604 -544 1664 -521Q1725 -498 1761 -455L1660 -335Q1649 -349 1632 -360Q1615 -372 1595 -378Q1574 -385 1549 -385Q1516 -385 1491 -370Q1466 -355 1452 -329Q1439 -302 1439 -268Q1439 -234 1452 -208Q1465 -182 1491 -166Q1516 -150 1549 -150Q1574 -150 1595 -156Q1615 -162 1631 -173Q1648 -184 1660 -199L1761 -78Q1724 -36 1664 -13Q1603 10 1532 10ZM2101 10Q2016 10 1949 -26Q1882 -62 1844 -124Q1806 -186 1806 -267Q1806 -348 1844 -410Q1882 -472 1949 -508Q2016 -544 2101 -544Q2186 -544 2253 -508Q2319 -472 2357 -410Q2395 -348 2395 -267Q2395 -186 2357 -124Q2319 -62 2253 -26Q2186 10 2101 10ZM2101 -147Q2131 -147 2156 -163Q2180 -178 2193 -206Q2207 -233 2207 -267Q2207 -303 2193 -330Q2180 -357 2156 -372Q2131 -388 2101 -388Q2070 -388 2046 -372Q2022 -357 2008 -330Q1994 -302 1994 -267Q1994 -233 2008 -206Q2022 -178 2046 -163Q2070 -147 2101 -147ZM2496 0V-533H2670L2678 -425L2640 -413Q2650 -451 2679 -480Q2708 -510 2748 -527Q2788 -544 2832 -544Q2892 -544 2934 -520Q2975 -495 2997 -446Q3018 -398 3018 -328V0H2832V-313Q2832 -339 2824 -356Q2816 -374 2800 -383Q2784 -392 2762 -391Q2745 -391 2730 -386Q2716 -381 2705 -370Q2694 -360 2689 -347Q2683 -334 2683 -318V0H2590Q2556 0 2533 0Q2509 0 2496 0ZM3343 11Q3276 11 3223 -25Q3171 -60 3141 -122Q3111 -185 3111 -266Q3111 -347 3141 -410Q3172 -472 3225 -508Q3278 -544 3346 -544Q3381 -544 3413 -534Q3445 -524 3471 -506Q3496 -488 3514 -464Q3531 -440 3536 -413L3493 -401V-740H3680V0H3511L3498 -119L3535 -112Q3531 -86 3514 -64Q3497 -42 3472 -25Q3446 -8 3413 1Q3379 11 3343 11ZM3396 -141Q3428 -141 3451 -157Q3474 -172 3486 -200Q3498 -227 3498 -266Q3498 -305 3486 -333Q3474 -362 3451 -376Q3428 -391 3396 -391Q3364 -391 3341 -376Q3318 -362 3306 -333Q3294 -305 3294 -266Q3294 -227 3306 -200Q3318 -172 3341 -157Q3364 -141 3396 -141Z"/></g><path transform="translate(-50 0)" d="M83 0V-700H281V-171H586V0Z"/><path transform="translate(1722 0)" d="M252 -152 168 -276 415 -533H658ZM70 0V-740H257V0ZM433 0 251 -248 382 -344 648 0Z"/></g><g class="sq"><circle cx="842" cy="-267" r="278" fill="#fff"/><circle cx="842" cy="-267" r="222" fill="#fff"/><circle cx="842" cy="-267" r="152.9" fill="#14121f"/><circle cx="897.6" cy="-328.16" r="47.260000000000005" fill="#fff"/></g><g class="sq"><circle cx="1480" cy="-267" r="278" fill="#fff"/><circle cx="1480" cy="-267" r="222" fill="#fff"/><circle cx="1480" cy="-267" r="152.9" fill="#14121f"/><circle cx="1535.6" cy="-328.16" r="47.260000000000005" fill="#fff"/></g></svg></a><span id="where"></span></div></header>
+<main id="main">
+  <section id="start" aria-labelledby="h-start">
+    <div class="hero"><div class="wrap hero-in">
+      <div><h1 id="h-start" class="chart"><span>See your</span> <span>site the way</span> <span>a first-time visitor sees it,</span> <span>then get the prompt to fix it</span></h1>
+      <p class="lead"><b>Made for people building their own website.</b> Enter yours, and we check it in <b id="n-areas"></b> areas, give it a health score out of 100, and explain what to improve and why. It’s free, with no sign-up.</p><div id="huddle" class="huddle" aria-hidden="true"></div></div>
+      <form id="ask" class="card" novalidate>
+        <label for="url" class="big">Your website’s home page</label>
+        <input id="url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" aria-describedby="url-help url-err">
+        <p id="url-help" class="help">For example, yoursite.com. You’ll choose which pages to check next.</p>
+        <p id="url-err" class="err" role="alert"></p>
+        <button class="go" type="submit">Find my pages</button>
+        <p class="honest" id="honest">Second Look catches many common problems, but not everything. Look through your site yourself too, and trust your eyes.</p>
+        <fieldset><legend class="big">How do you like your feedback?</legend><p class="help">This only changes the wording. You get the same findings, scores and fixes, and you can switch styles in your report.</p><div class="voices described" data-voices="start"></div></fieldset>
+        <div class="example"><p>Here’s an example of how your feedback will sound, based on the style you picked above.</p><blockquote id="sample" aria-live="polite"></blockquote></div>
+      </form>
+      <div id="last" class="last" hidden><p></p><button type="button" class="quiet" id="last-open">Open it<span class="sr">: your last report</span></button><button type="button" class="quiet" id="last-drop">Delete it<span class="sr">: your last report</span></button></div>
+    </div></div>
+    <div class="wrap crewhead"><h2>Meet the team</h2><p>What we check, and who does it.</p></div>
+    <ul id="crew" class="wrap crew"></ul>
+    <div class="about"><div class="wrap">
+      <div class="guide c-ideas"><div data-guide></div><div><h3>Make it more dynamic</h3><p id="guide-job"></p></div></div>
+      <p class="more">We’re still adding to the list.</p>
+      <details id="full"><summary></summary><div id="lists" class="lists"></div></details>
+      <div class="get"><h2>What you get</h2><p>A score for each area, the fixes that matter most, and a prompt to paste into your AI.</p>
+        <div class="sample" role="img" id="sample-report"><div class="s-top"><div class="dial watch" style="--n:79;--t:79"><div><strong>79</strong><span>Needs care</span></div></div><ul id="s-areas"></ul></div>
+          <div class="s-low"><div class="s-fix"><span class="s-tick"></span><div><b>Some text is too faint against its background</b><p id="s-why"></p></div></div>
+          <div class="s-prompt"><b>Your prompt</b><p>I’m improving my website. A UX check found the problems below. Please fix them.</p><p>1. Some text is too faint…</p></div></div></div>
+        <p class="help">This is an example from a made-up website.</p></div>
+      <div class="explain">
+        <div><h2>How it works</h2><ol>
+          <li><b>You choose the pages.</b> We find them from your home page. Check 3 at a time for the most accurate results, or up to 20 for a quick overview, then carry on with the next set.</li>
+          <li><b>The team checks each one</b> at laptop size and at phone size.</li>
+          <li><b>You get a health score</b>, with the reason behind every suggestion.</li>
+          <li><b>You tick what to fix.</b> Copy one prompt into Claude, Gemini or ChatGPT, and it does the fixing with you.</li></ol></div>
+        <div><h2>What the score means</h2>
+          <ul class="zones"><li class="danger"><b>0 to 49</b> <span>Danger zone</span></li><li class="watch"><b>50 to 79</b> <span>Needs care</span></li><li class="healthy"><b>80 to 100</b> <span>Healthy</span></li></ul>
+          <p>Every area starts at 100 and loses points for each problem. Problems that stop people using your site cost the most.</p>
+          <details><summary>See how points work</summary><ul class="costs"><li><b>Critical</b> costs up to 30 points.</li><li><b>Nice to have</b> costs up to 12 points.</li><li><b>Your call</b> costs nothing. Take it or leave it.</li><li><b>Ziggy’s ideas</b> cost nothing, even if you skip them all.</li></ul>
+          <ul class="costs dots"><li>A problem costs more when it’s severe or in many places, and only a little when it’s a near miss.</li><li>Your overall score is the average of your areas. Each critical problem after the first takes off up to 8 more.</li><li>An area with a critical problem can’t be Healthy, unless it’s a near miss.</li><li>Areas we couldn’t check are left out.</li></ul></details>
+          <p>A high score means we found little to fix. It can’t tell you whether real people enjoy your site.</p></div>
+      </div>
+    </div></div>
+  </section>
+  <section id="pick" class="wrap narrow" hidden aria-labelledby="h-pick">
+    <h1 class="screen" id="h-pick" tabindex="-1">Which pages should we check?</h1>
+    <p id="pick-note"></p>
+    <p class="tip"><b>For the most accurate results, check 3 pages or fewer at a time.</b> We read each one more fully. For a quick overview, check up to 20.</p>
+    <div class="row" id="batches" role="group" aria-label="Pick a set of pages"></div>
+    <ul id="pages" class="pages"></ul>
+    <form id="add" class="addrow"><label for="more">Missing a page? Add its address</label><div><input id="more" type="text" inputmode="url" autocapitalize="none" spellcheck="false"><button class="quiet">Add page</button></div><p id="add-err" class="err" role="alert"></p></form>
+    <p id="kind-tip" class="help" role="status"></p>
+    <button class="go" id="scan" type="button">Check these pages</button>
+  </section>
+  <section id="busy" class="wrap narrow" hidden aria-labelledby="h-busy">
+    <h1 class="screen" id="h-busy" tabindex="-1">Taking a look</h1>
+    <div id="busy-crew" class="busycrew" aria-hidden="true"></div>
+    <p id="busy-now" role="status"></p><progress id="bar" max="1" value="0" aria-label="Progress"></progress>
+  </section>
+  <section id="report" hidden aria-labelledby="h-report">
+    <div class="band"><div class="wrap">
+      <h1 class="screen" id="h-report" tabindex="-1"></h1>
+      <p id="sum"></p>
+      <p id="kind" class="kind"></p><button type="button" class="quiet" id="closer" hidden></button>
+      <div id="strengths" class="strengths" role="status"></div>
+      <ul id="tally" class="tally"></ul>
+      <fieldset class="inline"><legend>Tell me</legend><div class="voices small" data-voices="report"></div></fieldset>
+      <div id="again" class="again"><button type="button" class="quiet" id="next-set" data-next></button><button type="button" class="quiet" data-recheck></button><button type="button" class="quiet" id="choose">Choose other pages</button><p><span id="or-back">Or use your browser’s Back button. </span>A new check replaces this report, so copy your prompt first. Until then it’s saved in this browser, on this device only.</p></div>
+    </div></div>
+    <section id="tracker" class="wrap" aria-labelledby="h-track"><h2 id="h-track">Health check</h2>
+      <div class="health"><div id="dial" class="dial"><div><strong id="dial-n"></strong><span class="sr"> out of 100, </span><span id="dial-z"></span></div></div>
+      <div class="key"><p id="covered"></p><p id="dial-then" role="status"></p><ul><li class="danger">Danger zone, under 50</li><li class="watch">Needs care, 50 to 79</li><li class="healthy">Healthy, 80 and up</li></ul><p class="help">Scores cover only what this tool can measure. Several critical problems pull the overall score down further, and “Your call” items never cost points.</p></div></div>
+      <ul id="areas" class="areas"></ul></section>
+    <div class="wrap"><div class="caution"><p class="lead-in"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3.2 22 20.5H2Z" fill="#ffc83d" stroke="#14121f" stroke-width="2" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="#14121f" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.3" fill="#14121f"/></svg><b>Two sets of eyes are better than one</b></p><p>Second Look checks for <span id="n-checks">dozens of</span> common problems and shows you where they are. No tool catches everything or gets every call right, so look through your site too. If something feels off, trust your eyes.</p></div></div>
+    <div class="wrap" id="groups"></div>
+    <section id="dynamic" class="wrap" aria-labelledby="h-dyn" hidden><header class="dyn"><div data-guide></div><div><h2 id="h-dyn">Make it more dynamic</h2>
+      <p><b>Nice to have.</b> These ideas are optional, so skipping them won’t lower your score. Movement you already have can lower it if it gets in people’s way, and <b>Iris</b> covers that under Accessibility. A calm, simple site is healthy too, so pick only what suits yours.</p></div></header>
+      <div id="d-have"></div><div id="d-list"></div><p id="d-none" class="clean">Your site already has everything on our list of ideas, so there’s nothing to add here.</p></section>
+    <div class="wrap two"><section aria-labelledby="h-good"><details class="fold"><summary><h2 id="h-good">Already working <span id="n-good"></span></h2></summary><p class="help">In what we could measure on the pages you picked.</p><ul id="good" class="ticks"></ul></details></section>
+    <section aria-labelledby="h-not"><details class="fold"><summary><h2 id="h-not">What this couldn’t check <span id="n-not"></span></h2></summary><ul id="not"></ul></details></section></div>
+    <section id="prompt" class="promptband" aria-labelledby="h-prompt"><div class="wrap">
+      <h2 id="h-prompt" tabindex="-1">Your prompt</h2>
+      <p>We write this from what you tick. Copy it, then paste it into the AI you’re building your website with: Claude, Gemini, ChatGPT or another.</p>
+      <div class="promptgrid">
+        <div class="inside"><h3>What’s in your prompt</h3>
+          <h4 id="fix-head" tabindex="-1"></h4><p id="fix-many" class="help">That’s a lot for one go. Three to five at a time are easier to check, and you can come back for the rest.</p><ol id="fix-list"></ol><p id="fix-none"></p>
+        <fieldset id="judge"><legend>Questions for your AI</legend><p class="help">These need judgment, so this tool can’t measure them. Tick the ones you want to ask.</p></fieldset></div>
+        <div><label for="out" class="sr">Prompt text</label><textarea id="out" readonly rows="18"></textarea><button class="go" id="copy" type="button">Copy the prompt</button><span id="copied" role="status"></span><div class="then" id="more-pages"><p>Ready for more pages? Copy your prompt first, because a new check replaces this report.</p><button type="button" class="quiet" data-next></button></div><div class="then" id="then"><p>Made the changes and put them online? See what’s better.</p><button type="button" class="quiet" data-recheck></button></div></div>
+      </div></div></section>
+    <div id="dock"><div class="wrap"><p><span id="count"></span> <span id="added" role="status"></span></p><a class="go" href="#prompt">See my prompt</a></div></div>
+  </section>
+</main>
+<footer class="foot"><div class="wrap">
+  <h2>Your privacy</h2>
+  <p>We don’t ask who you are, and we don’t keep a record of the websites you check. No sign-up, ads, cookies or visitor counting.</p>
+  <details><summary>What happens to what you enter</summary><ul>
+    <li><b>The address you enter</b> goes to our small server on Cloudflare, along with the pages and links we check. It opens those public pages, plus one made-up address to see how the site handles a missing page, and passes them back to your browser. Some pages are opened in Cloudflare’s own web browser first. Our server saves none of it.</li>
+    <li><b>The checking happens in your browser.</b> It loads pictures and fonts straight from the website you’re checking, the same as if you had visited it. The lettering on this page comes from Google Fonts.</li>
+    <li><b>Your internet address</b> is seen by those companies, as it is on any website. Our server uses it only to stop one person making too many requests at once.</li>
+    <li><b>Saved in this browser only:</b> your last address, feedback style, page list and latest report. Your prompt goes nowhere until you copy and paste it.</li></ul>
+    <button type="button" class="quiet" id="forget">Delete what’s saved in this browser</button> <span id="forgot" role="status"></span></details>
+</div></footer>
+<div id="stage" aria-hidden="true"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
