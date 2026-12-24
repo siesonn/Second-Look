@@ -83,6 +83,11 @@ const pages = {
   tuck: [html(OK, '<p style="margin:0 0 -14px;font-size:16px">Since 1984 in Marlow</p><h2 style="font-size:72px;line-height:.8;margin:0">real bread</h2>'), ['covered'], []],
   nested: [await saved('Loaf of the week'), [], ['noName']],
   nestedbare: [await saved(''), ['noName'], []],
+  // Links that go nowhere: skipped when nobody can see them, but not in a closed menu or when only phones show them.
+  deadhidden: [html(OK, '<div style="display:none"><a href="#">See the next loaf</a></div><a href=""></a>'), [], ['deadHref']],
+  deadmenu: [html(OK, '<nav><ul style="display:none"><li><a href="#">Prices</a></li></ul></nav>'), ['deadHref'], []],
+  deadphone: [html(OK, '<style>.m{display:none}@media(max-width:600px){.m{display:block}}</style><a class="m" href="#">Call the shop</a>'), ['deadHref'], []],
+  deadcard: [html(OK, '<div style="position:relative;height:90px"><a href="#"><span style="position:absolute;top:0">Our prices</span></a></div>'), ['deadHref'], []],
   closed: ['<!doctype html><html lang="en"><head><title>App</title></head><body><div id="root"></div><script src="/app.js"></script></body></html>', [], []],
   photofine: [html(OK, '<section style="position:relative;height:300px"><img src="/bread.jpg" alt="Bread" width="900" height="300" style="position:absolute"><div style="position:absolute;inset:0;background:rgba(0,0,0,.75)"></div><h2 style="position:absolute;top:100px;color:#fff">Baked at dawn</h2><p style="position:absolute;top:200px;background:#fff;color:#222">Open daily</p></section>'), [], ['onPhoto', 'contrast']],
   logos: [html(OK, '<div style="position:relative;height:220px"><img src="/a.png" alt="Bread" width="200" height="200" style="position:absolute;left:0;background:#fff"><img src="/b.png" alt="Loaves" width="200" height="200" style="position:absolute;left:150px;background:#fff"></div>'), ['picsOverlap'], []],

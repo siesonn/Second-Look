@@ -376,7 +376,9 @@ export async function measure(frame, page) {
   test('longForm', () => all('form').forEach((f) => { const n = fields.filter((x) => f.contains(x) && !/radio|checkbox/.test(x.type)).length; if (n > 6 && !f.querySelector('fieldset,h2,h3,h4,[role=group]')) add('longForm', f, `${n} fields`); }));
   const vague = /^((click|tap|press) here( (for|to see|to get)( the| more| our)? ?(details|info|information|more))?|here|read more|learn more|more|see more|view more|find out more|discover more|more info|more information|more details|info|see details|view details|tap here|details|link|this|go|continue reading)[\s.!…>»→]*$/i;
   test('vagueLinks', () => all('a[href]').forEach((a) => { if (!hiddenFromAll(a) && vague.test(name(a)) && !a.getAttribute('aria-describedby')) add('vagueLinks', a); }), all('a[href]').length > 0);
-  test('deadHref', () => all('a').forEach((a) => { const h = a.getAttribute('href'); if ((h === '' || /^#!?$/.test(h) || a.dataset.slJs) && a.getAttribute('role') !== 'button' && !/top/i.test(name(a))) add('deadHref', a); }));
+  // Links nobody can see are often filled in by a script later, so they don't count. Ones in a closed menu do, because people can open it.
+  const lost = [], seen = (a) => shown(a) || [...a.querySelectorAll('*')].some(shown) || !!a.closest('nav,details,[role=menu]');
+  test('deadHref', () => all('a').forEach((a) => { const h = a.getAttribute('href'); if ((h === '' || /^#!?$/.test(h) || a.dataset.slJs) && a.getAttribute('role') !== 'button' && !/top/i.test(name(a))) { if (seen(a)) add('deadHref', a); else lost.push(a); } }));
   // Links that jump to a part of a page. combine() looks for the part once every page has been read.
   const spots = new Set(all('[id]').map((n) => n.id).concat(all('a[name]').map((n) => n.name))), jumps = [];
   all('a[href*="#"]').forEach((a) => {
@@ -524,6 +526,7 @@ export async function measure(frame, page) {
   // A page set to 320px wide is laid out that way, then enlarged to fill the phone. `zoom` is how much.
   const SMALL = forPhones && phoneWidth(vp) < PHONE.w && page.phone ? { w: phoneWidth(vp), h: Math.round(PHONE.h * phoneWidth(vp) / PHONE.w) } : PHONE, zoom = PHONE.w / SMALL.w;
   await size(frame, SMALL);
+  if (!own && lost.length) test('deadHref', () => lost.filter((l) => l.isConnected && seen(l)).forEach((l) => add('deadHref', l, '', 'phone'))); // hidden on a laptop, but showing on a phone
   if (trusted) {
     if (!forPhones) ['overflow', 'tinyText', 'tapTiny'].forEach((id) => (state[id] = 'na')); // already reported as not set up for phones
     else {
