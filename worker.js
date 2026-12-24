@@ -94,10 +94,21 @@ export function makeHandler({ render, allow = safeUrl } = {}) {
 
 // Some sites draw a different page on a phone, so ask for the size we're about to measure.
 const SCREEN = { laptop: { width: 1366, height: 768 }, phone: { width: 390, height: 760, isMobile: true, hasTouch: true } };
-// Many sites load a picture only when someone scrolls to it, so go down the page once and come back up.
-const SCROLL = "(async()=>{const go=(top)=>scrollTo({top,behavior:'instant'});for(let y=0,i=0;i<25&&y<document.documentElement.scrollHeight;i++,y+=innerHeight){go(y);await new Promise((r)=>setTimeout(r,60))}go(0)})()";
+/** What we do on an open page before saving its code. Tests that open pages themselves run the same thing. */
+export function settle() {
+  const go = (top) => scrollTo({ top, behavior: 'instant' });
+  // Saving the code cuts a link that holds another link into pieces, and some come out empty. Note which ones people see words in.
+  const mark = () => document.querySelectorAll('a a, button button').forEach((inner) => {
+    for (let el = inner.parentElement?.closest('a, button'); el; el = el.parentElement?.closest('a, button')) if (el.textContent.trim() || el.getAttribute('aria-label')?.trim() || el.querySelector('img[alt]:not([alt=""])')) el.setAttribute('data-sl-worded', '');
+  });
+  // Many sites load a picture only when someone scrolls to it, so go down the page once and come back up.
+  return (async () => {
+    for (let y = 0, i = 0; i < 25 && y < document.documentElement.scrollHeight; i++, y += innerHeight) { go(y); await new Promise((r) => setTimeout(r, 60)); }
+    go(0); mark();
+  })();
+}
 async function browserRun(url, env, phone) {
-  const r = await env.BROWSER.quickAction('content', { url, viewport: phone ? SCREEN.phone : SCREEN.laptop, ...(phone && { userAgent: PHONE_UA }), gotoOptions: { waitUntil: 'networkidle2', timeout: 20000 }, addScriptTag: [{ content: SCROLL }], waitForTimeout: 1800 });
+  const r = await env.BROWSER.quickAction('content', { url, viewport: phone ? SCREEN.phone : SCREEN.laptop, ...(phone && { userAgent: PHONE_UA }), gotoOptions: { waitUntil: 'networkidle2', timeout: 20000 }, addScriptTag: [{ content: `(${settle})()` }], waitForTimeout: 1800 });
   if (r.status === 429) throw new Error(/today/i.test(await r.text()) ? 'day-limit' : 'slow-down'); // free plan: one page every 10 seconds, 10 minutes a day
   const d = await r.json();
   if (!r.ok || !d.success || typeof d.result !== 'string') throw new Error('render');

@@ -78,12 +78,12 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--blue);font-weight:600
 .promptgrid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:40px;margin-top:28px}.promptgrid legend{font-weight:600;font-size:18px}
 #judge label{display:grid;grid-template-columns:24px 1fr;gap:12px;padding:9px 0;cursor:pointer}
 textarea{width:100%;font:15px/1.55 ui-monospace,Menlo,Consolas,monospace;padding:18px;border:0;border-radius:14px;background:#fff;color:var(--ink);resize:vertical}
-.promptband .go{background:var(--lilac);color:var(--ink);margin-top:14px}.promptband .go:hover{background:#e2dbff}#copied{margin-left:16px}
+.promptband .go{background:var(--lilac);color:var(--ink);margin-top:14px}.promptband .go:hover{background:#e2dbff}#copied{display:block;margin:10px 0 0;max-width:72ch}
 #dock{position:sticky;bottom:0;background:#fff;border-top:2px solid var(--ink)}#dock .wrap{display:flex;gap:16px;justify-content:space-between;align-items:center;padding-block:10px}#count{font-weight:600}
 #stage{position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;z-index:-1}
 .note{background:#e6e0ff;padding:12px 0;font-size:16px}
 @media(max-width:860px){.hero-in,.two,.promptgrid{grid-template-columns:minmax(0,1fr);gap:32px}.hero-in{padding-block:36px 48px}.two{gap:40px}}
-@media(max-width:520px){.wrap{padding-inline:16px}.card{padding:22px 18px}.voices{flex-direction:column}.small{flex-direction:row}.voices.small span{padding:8px 12px;font-size:15px}.item{gap:12px}.how{padding:16px 14px}.go{width:100%}#dock .go{width:auto;padding-inline:16px;white-space:nowrap}#copied{display:block;margin:10px 0 0}.addrow div{flex-direction:column}.tally{gap:4px 22px}.tally b{font-size:36px}}
+@media(max-width:520px){.wrap{padding-inline:16px}.card{padding:22px 18px}.voices{flex-direction:column}.small{flex-direction:row}.voices.small span{padding:8px 12px;font-size:15px}.item{gap:12px}.how{padding:16px 14px}.go{width:100%}#dock .go{width:auto;padding-inline:16px;white-space:nowrap}.addrow div{flex-direction:column}.tally{gap:4px 22px}.tally b{font-size:36px}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 .clean{margin-top:16px;padding:18px 24px;border-radius:var(--r);background:#eaf9fb;text-align:center;text-wrap:balance}
 /* Health tracker. The three zone colors live here: change them once. */
@@ -121,7 +121,7 @@ textarea{width:100%;font:15px/1.55 ui-monospace,Menlo,Consolas,monospace;padding
 .explain{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-top:56px}.explain h2{font-size:clamp(26px,3vw,34px);margin-bottom:18px}.explain b{font-weight:600}.explain p{margin-top:14px}
 .explain ol{margin:0;padding-left:26px}.explain ol li{padding:0 0 14px 8px}.explain ol li::marker{font-weight:800;color:var(--blue)}
 .zones{display:grid;grid-template-columns:50fr 30fr 20fr;gap:4px}.zones li{background:var(--zb);padding:12px 14px;border-bottom:8px solid var(--z);font-size:16px}.zones li:first-child{border-radius:12px 0 0 12px}.zones li:last-child{border-radius:0 12px 12px 0}.zones b,.zones span{display:block}.zones span{color:var(--z);font-weight:600}
-.costs{margin-top:14px}.costs li{padding:6px 0}
+.whys{list-style:disc;margin:12px 0 0;padding-left:22px}.whys li{margin:6px 0;max-width:72ch}.costs{margin-top:14px}.costs li{padding:6px 0}
 .who{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex:1}.who .pal{width:76px;flex:none;margin:-6px -8px 0 0}
 .busycrew{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:28px}.busycrew .pal{width:100%}
 @media(prefers-reduced-motion:no-preference){#busy:not([hidden]) .busycrew .pal{animation:hop 1.8s ease-in-out infinite}.busycrew .pal:nth-child(2){animation-delay:.3s!important}.busycrew .pal:nth-child(3){animation-delay:.6s!important}.busycrew .pal:nth-child(4){animation-delay:.9s!important}.busycrew .pal:nth-child(5){animation-delay:1.2s!important}.busycrew .pal:nth-child(6){animation-delay:1.5s!important}.busycrew .pal:nth-child(7){animation-delay:1.8s!important}@keyframes hop{0%,30%,100%{transform:none}15%{transform:translateY(-10px)}}}
@@ -151,7 +151,7 @@ textarea{width:100%;font:15px/1.55 ui-monospace,Menlo,Consolas,monospace;padding
 .inside #judge{margin-top:28px}.inside #judge legend{font-size:16px}.promptgrid{grid-template-columns:minmax(0,380px) minmax(0,1fr)}
 @media(max-width:860px){.promptgrid{grid-template-columns:minmax(0,1fr)}}@media(max-width:520px){.in-it{float:none;display:inline-block;margin:0 0 6px}#dock p{flex-direction:column}}
 
-#ask .go{margin:4px 0 22px}.last{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;background:#fff;border-radius:var(--r);padding:16px 22px}.last p{flex:1 1 300px}.last[hidden]{display:none}
+#ask .go{margin:4px 0 22px}.last{padding-top:16px}.last p{background:#fff;border-radius:var(--r);padding:2px 18px;display:flex;justify-content:center;align-items:center;gap:6px}.last p>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.last button{font:inherit;font-weight:600;color:var(--blue);text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0 6px;min-height:44px;white-space:nowrap;cursor:pointer}.last+.hero-in{padding-top:36px}.last[hidden]+.hero-in{padding-top:56px}@media(max-width:860px){.last+.hero-in{padding-top:24px}.last[hidden]+.hero-in{padding-top:36px}}
 #covered{font-size:18px;font-weight:600}.phone-only{display:none}.promptband #fix-many{margin:6px 0 10px}
 .foot{background:var(--fog);padding-block:40px 56px}.foot h2{font-size:24px}.foot p{margin-top:8px;max-width:70ch}.foot li{position:relative;padding:8px 0 8px 22px;max-width:76ch}.foot li::before{content:"";position:absolute;left:2px;top:17px;width:8px;height:8px;border-radius:50%;background:var(--blue)}.foot li b{font-weight:600}.foot .quiet{margin-top:12px}#forgot{font-weight:600;margin-left:8px}
 /* On phones the report is short: compact area cards, and only the title and one line of each suggestion until it's opened. */
@@ -173,7 +173,7 @@ textarea{width:100%;font:15px/1.55 ui-monospace,Menlo,Consolas,monospace;padding
 @media(max-width:520px){#dynamic{margin-top:40px}.dyn,.guide{padding:14px 16px;gap:14px}.dyn .pal,.guide .pal{width:66px}.dyn h2{font-size:22px}.dyn,.guide{display:flow-root}.dyn>[data-guide],.guide>[data-guide]{float:left;margin:0 14px 4px 0}}
 /* Depth: one soft violet shadow, only on the white cards and the main button. Hover changes ease in. */
 :root{--lift:0 8px 24px rgba(35,19,95,.14)}
-.card,.last,.go:not(:disabled){box-shadow:var(--lift)}.promptband .go,#dock .go{box-shadow:none}
+.card,.last p,.go:not(:disabled){box-shadow:var(--lift)}.promptband .go,#dock .go{box-shadow:none}
 @media(prefers-reduced-motion:no-preference){.go,.quiet,.areas .next a,#fix-list button,.pages label{transition:background-color .18s ease-out,border-color .18s ease-out,color .18s ease-out}}
 /* The sample report on the front page. */
 .get{margin-top:56px}.get h2{font-size:clamp(26px,3vw,34px)}.get>p{margin-top:12px;max-width:70ch}

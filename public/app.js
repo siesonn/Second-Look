@@ -7,6 +7,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 const pretty = (u) => { const x = new URL(u); return x.hostname.replace(/^www\./, '') + (x.pathname === '/' ? '' : decodeURI(x.pathname).replace(/\/$/, '')); };
+const RULES = 1; // raise this when a change to the checks or the scoring would move people's scores, so old and new ones aren't compared
 const MAX_PAGES = 20, CLOSELY = 3, LISTED = 200, SITEMAPS = 12, START_FIXES = 5;
 const number = (n) => n.toLocaleString('en');
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
@@ -124,7 +125,8 @@ function voices() {
 function easy() {
   document.querySelectorAll('[data-easy]').forEach((p) => {
     const id = p.dataset.easy, on = id.startsWith('idea:') ? liked.has(id.slice(5)) : picks.has(id); p.hidden = voice !== 'eli5';
-    p.textContent = `You don’t have to do this yourself. ${on ? 'You’ve ticked it, so your AI gets these steps.' : 'Tick it, and your AI gets these steps.'}`;
+    if (id === 'notHttps') p.textContent = `This one is usually a setting where your website is hosted, so you may need to switch it on yourself. ${on ? 'You’ve ticked it, so your AI can' : 'Tick it, and your AI can'} walk you through it.`; // only the account's owner can usually do this
+    else p.textContent = `You don’t have to do this yourself. ${on ? 'You’ve ticked it, so your AI gets these steps.' : 'Tick it, and your AI gets these steps.'}`;
   });
 }
 /** The coach opens with what's working, using only checks that ran and passed. */
@@ -150,18 +152,32 @@ function openSaved(s) { const p = saved('sl-pages'); report = s.report; home = r
 function resume(was) {
   try {
     const s = saved('sl-report'), p = saved('sl-pages');
-    if (was?.s === 'report' && s && s.at === was.id) { history.replaceState(was, ''); return openSaved(s); }
+    if (was?.s === 'report' && s && s.at === was.id) { history.replaceState(was, ''); openSaved(s); return returnTo(s.at); }
     if (/report|pick/.test(was?.s) && p?.found.length && p.home === was.home) { home = p.home; found = p.found; total = p.total || found.length; more = !!p.more; $('pick-note').textContent = p.note; step('pick', true); drawPages(); return show('pick'); }
   } catch (e) { console.warn('could not reopen the saved report', e); report = null; ['sl-report', 'sl-pages'].forEach((k) => store.set(k, 'null')); show('start'); }
   offerLast();
 }
+/** Remembers which part of the report is on screen, by what's there and not by distance, since the page can change height. */
+const PLACES = '#report .item, #report h2, #areas li';
+function keepPlace() {
+  if (!report?.id || $('report').hidden) return;
+  const all = [...document.querySelectorAll(PLACES)], i = all.findLastIndex((x) => x.getClientRects().length && x.getBoundingClientRect().top <= 1), open = [...document.querySelectorAll('#groups details[open]')].map((d) => d.dataset.id);
+  try { sessionStorage.setItem('sl-place', JSON.stringify({ at: report.id, i, by: i < 0 ? scrollY : all[i].getBoundingClientRect().top, open })); } catch {}
+}
+addEventListener('pagehide', keepPlace); document.addEventListener('visibilitychange', () => document.hidden && keepPlace());
+/** After a refresh, goes back to that part. The lettering can arrive late and move things, so it settles once more unless the person has scrolled. */
+function returnTo(at) {
+  let p; try { p = JSON.parse(sessionStorage.getItem('sl-place')); } catch {} if (p?.at !== at) return;
+  (p.open || []).forEach((id) => { const d = document.querySelector(`#groups details[data-id="${id}"]`); if (d) d.open = true; });
+  let last; const go = () => { const x = document.querySelectorAll(PLACES)[p.i]; scrollTo({ top: x ? x.getBoundingClientRect().top + scrollY - p.by : p.i < 0 ? p.by : 0, behavior: 'instant' }); last = scrollY; };
+  requestAnimationFrame(() => { go(); document.fonts?.ready.then(() => Math.abs(scrollY - last) < 2 && go()); });
+}
 function offerLast() {
   const s = saved('sl-report'); $('last').hidden = !s?.report; if (!s?.report) return;
-  $('last').querySelector('p').textContent = `Your last report is still here: ${pretty(s.report.home)}, ${new Date(s.at).toLocaleDateString('en', { month: 'long', day: 'numeric' })}. It’s kept in this browser only.`;
+  $('last').querySelector('span').innerHTML = `Your last report: ${esc(pretty(s.report.home))}<span class="wide">, ${new Date(s.at).toLocaleDateString('en', { month: 'long', day: 'numeric' })}</span>`;
 }
 $('last-open').onclick = () => { const s = saved('sl-report'); if (!s) return offerLast(); run++; openSaved(s); if (found.length) step('pick'); step('report', false, s.at); };
-$('last-drop').onclick = () => { ['sl-report', 'sl-pages'].forEach((k) => { try { localStorage.removeItem(k); } catch {} }); report = null; offerLast(); $('url').focus(); };
-$('forget').onclick = () => { ['sl-report', 'sl-pages', 'sl-url', 'sl-voice'].forEach((k) => { try { localStorage.removeItem(k); } catch {} }); $('url').value = ''; offerLast(); $('forgot').textContent = 'Deleted from this browser.' + (report ? ' The report on screen stays until you leave it.' : ''); if (report) delete report.id; };
+$('forget').onclick = () => { ['sl-report', 'sl-pages', 'sl-url', 'sl-voice'].forEach((k) => { try { localStorage.removeItem(k); } catch {} }); try { sessionStorage.removeItem('sl-place'); } catch {} $('url').value = ''; offerLast(); $('forgot').textContent = 'Deleted from this browser.' + (report ? ' The report on screen stays until you leave it.' : ''); if (report) delete report.id; };
 
 // ---- 1. home page ----
 $('ask').addEventListener('submit', async (e) => {
@@ -257,7 +273,16 @@ async function copyOf(p) {
   await Promise.all([...new Set(E.styleLinks(p.html, p.url))].map(async (u) => css.set(u, await load(u, 'css').then((r) => r.text, () => null))));
   return E.buildCopy(p.html, p.url, css);
 }
+/** What changed since the last check. Null unless it's a fair comparison: same pages, same kind of check, same rules, and the same things measured. */
+function compare(was, now) {
+  if (!was?.pages || was.rules !== now.rules || !now.pages.length) return null;
+  const score = (r) => scores(r.findings, r.pages.length, undefined, r.checks).all, list = (r) => r.pages.map((p) => E.pageKey(p.url)).sort().join('\n');
+  const blind = (r) => Object.entries(r.checks).filter(([, c]) => /part|none/.test(c.state)).map(([id]) => id).join(), ids = (r) => r.findings.map((f) => f.id);
+  if (score(was) === null || score(now) === null || list(was) !== list(now) || blind(was) !== blind(now) || was.limits.unfinished !== now.limits.unfinished || was.asked?.length !== now.asked.length) return null;
+  const a = ids(was), b = ids(now); return { score: score(was), fixed: a.filter((x) => !b.includes(x)), fresh: b.filter((x) => !a.includes(x)) };
+}
 async function check(fromReport) {
+  const earlier = report?.id ? report : saved('sl-report')?.report; // to say what got better
   const list = found.filter((f) => f.on), pages = [], skipped = []; let unfinished = 0; const steps = list.length + 1, fresh = new Map(), marks = new Map(), me = ++run, id = Date.now(); savePages(); step('report', fromReport, id);
   show('busy'); $('bar').value = 0;
   const frame = E.makeFrame($('stage'), E.DESKTOP);
@@ -304,9 +329,10 @@ async function check(fromReport) {
   copies.clear(); fresh.forEach((v, k) => copies.set(k, v));
   const { findings, good, checks, ideas, jumps } = E.combine(pages, home, { dead, unsure, tested, untested: links.length - tested });
   report = {
-    id, home, asked: list.map((f) => f.url), findings, good, checks, ideas, skipped, total: Math.max(total, found.length), more, pages: pages.map((p) => ({ url: p.url, title: p.title })),
+    id, rules: RULES, home, asked: list.map((f) => f.url), findings, good, checks, ideas, skipped, total: Math.max(total, found.length), more, pages: pages.map((p) => ({ url: p.url, title: p.title })),
     limits: { overImage: pages.reduce((n, p) => n + p.unsure.overImage, 0), untrusted: pages.filter((p) => !p.trusted).map((p) => p.url), embeds: pages.reduce((n, p) => n + p.embeds, 0), untested: links.length - tested, unsureLinks: [...unsure].filter(([u]) => !skipped.some((x) => E.sameKey(x.url, u))), unfinished, cut: pages.filter((p) => p.unsure.cut.length).map((p) => p.url), faint: [...new Map(pages.flatMap((p) => p.unsure.faint.map((f) => [f.text, { ...f, page: p.url }])).reverse()).values()].reverse(), focus: pages.filter((p) => p.unsure.focus).map((p) => p.url), jumps, clicks: pages.filter((p) => p.unsure.clicks).map((p) => p.url), sizes: pages.filter((p) => p.trusted && !p.exact).map((p) => p.url), overlap: pages.filter((p) => p.unsure.overlap).map((p) => p.url), motion: pages.filter((p) => p.unsure.motion).map((p) => p.url) },
   };
+  report.before = compare(earlier, report);
   draw(); savePages(); saveReport();
 }
 
@@ -316,20 +342,24 @@ function draw(chosen, ideas) {
   liked = ideas || new Set(); drawIdeas(); show('report');
   const by = (p) => findings.filter((f) => CHECKS[f.id].pri === p), c = by('critical').length;
   $('h-report').textContent = !pages.length ? 'We couldn’t check this site' : c ? `${plural(c, 'thing')} to fix first` : findings.length ? 'Nothing critical found' : scores(findings, pages.length, undefined, report.checks).all === null ? 'We could only check part of this site' : report.limits.faint?.length ? `${plural(report.limits.faint.length, 'thing')} to look at yourself` : `No problems found on ${pages.length === 1 ? 'this page' : `these ${pages.length} pages`}, in what we could measure`;
-  $('sum').textContent = !pages.length ? 'None of the pages you picked could be read. The reasons are listed below.' : `We checked ${plural(pages.length, 'page')} on ${pretty(report.home)} as a laptop and as a phone.${skipped.length ? ` ${plural(skipped.length, 'page')} couldn’t be checked.` : ''}${findings.length ? ' Tick the suggestions you want, and your prompt builds itself at the bottom.' + (c > START_FIXES ? ` We’ve ticked the first ${START_FIXES}, because a few fixes at a time are easier to check.` : '') : ''}`;
+  const whys = pages.length ? [] : [...new Set(skipped.map((s) => s.why.replace(/ Nothing on it was judged\.$/, '')))], none = skipped.length === 1 ? 'We couldn’t read the page you picked, so nothing was checked.' : `We couldn’t read any of the ${skipped.length} pages you picked, so nothing was checked.`; // when nothing could be read, say why right away
+  $('sum').textContent = !pages.length ? `${none}${whys.length === 1 ? ' ' + whys[0] : ''}` : `We checked ${plural(pages.length, 'page')} on ${pretty(report.home)} as a laptop and as a phone.${skipped.length ? ` ${plural(skipped.length, 'page')} couldn’t be checked.` : ''}${findings.length ? ' Tick the suggestions you want, and your prompt builds itself at the bottom.' + (c > START_FIXES ? ` We’ve ticked the first ${START_FIXES}, because a few fixes at a time are easier to check.` : '') : ''}`;
+  $('whys').hidden = whys.length < 2; $('whys').innerHTML = whys.map((w) => `<li><b>${esc(skipped.filter((s) => s.why.startsWith(w)).slice(0, 3).map((s) => pretty(s.url)).join(', '))}</b>: ${esc(w)}</li>`).join('');
   const wide = (report.asked || pages).length > CLOSELY, rough = report.limits.unfinished > 0; // `rough`: some pages were read without their scripts
   $('kind').innerHTML = !report.id || !pages.length ? '' : !rough ? '<b>Full check.</b> We read every page completely, so this is as accurate as Second Look gets.'
     : wide ? `<b>Quick overview.</b> We read ${pages.length - report.limits.unfinished > 1 ? `${pages.length - report.limits.unfinished} of these pages` : 'only your home page'} completely and took a lighter look at the rest. For the most accurate results, check ${CLOSELY} pages at a time.`
       : `<b>Partly a full check.</b> We couldn’t read ${report.limits.unfinished === pages.length ? 'these pages' : plural(report.limits.unfinished, 'page')} completely this time, so some things may be missing. Try again later for a fuller result.`;
   $('closer').hidden = !(report.id && rough && wide && found.length); $('closer').textContent = `Check the first ${CLOSELY} more closely`;
   strengths();
-  $('tally').innerHTML = Object.entries(PRIORITIES).map(([k, p]) => { const n = by(k).length; return `<li>${n ? `<a href="#g-${k}">` : '<a>'}<b>${n}</b> ${p.name}</a></li>`; }).join('');
+  $('tally').hidden = !pages.length; $('tally').innerHTML = Object.entries(PRIORITIES).map(([k, p]) => { const n = by(k).length; return `<li>${n ? `<a href="#g-${k}">` : '<a>'}<b>${n}</b> ${p.name}</a></li>`; }).join('');
   const left = found.length ? unchecked().length : 0;
   $('again').hidden = found.length < 2 && !report.id; $('choose').hidden = $('or-back').hidden = found.length < 2; $('then').hidden = !report.id; // a sample report has no id and can't be run again
   const asked = (report.asked || [...pages, ...skipped]).length; document.querySelectorAll('[data-recheck]').forEach((b) => { b.hidden = !report.id; b.textContent = `Check ${asked === 1 ? 'this page' : 'these pages'} again`; });
   $('more-pages').hidden = !left; document.querySelectorAll('[data-next]').forEach((b) => { b.hidden = !left; b.textContent = left === 1 ? 'Check the last page' : `Check the next ${left} pages`; });
   const of = report.total || pages.length;
   $('covered').textContent = scores(findings, pages.length || 1, undefined, report.checks).all === null ? 'There’s no overall score this time. What we did check is scored below.' : of > pages.length ? `This score covers ${pages.length} of ${report.more ? 'more than ' : 'the '}${number(of)} pages we found.` : pages.length === 1 ? 'This score covers the only page we found.' : `This score covers all ${pages.length} pages we found.`;
+  const old = report.before, score = scores(findings, pages.length || 1, undefined, report.checks).all, named = (l) => l.slice(0, 3).map((id) => `“${CHECKS[id].title}”`).join(', ') + (l.length > 3 ? ` and ${l.length - 3} more` : '');
+  $('since').hidden = !old; $('since').innerHTML = old ? `<b>${score === old.score ? `Still ${score}, the same as your last check.` : `${score > old.score ? 'Up' : 'Down'} from ${old.score} to ${score} since your last check.`}</b>${old.fixed.length ? ` Fixed: ${esc(named(old.fixed))}.` : ''}${old.fresh.length ? ` New: ${esc(named(old.fresh))}.` : ''}` : '';
   document.querySelectorAll('.fold').forEach((d) => (d.open = innerWidth > 520)); // folded on phones, to keep the report short
   $('tracker').hidden = !pages.length;
   $('areas').innerHTML = Object.entries(AREAS).map(([k, a]) => `<li id="a-${k}"><div class="who"><div><h3>${a.name}</h3><p>${a.about}</p></div>${portrait(k)}</div><div class="read"><b></b> <span></span></div><div class="meter"><i></i><em></em></div><small></small></li>`).join('') + '<li class="next" id="a-next"><h3></h3><p></p><a></a></li>';
@@ -435,7 +465,7 @@ function update() {
   $('fix-list').innerHTML = mine.map((f) => `<li><span>${esc(CHECKS[f.id].title)}</span><button type="button" data-drop="${f.id}" aria-label="Remove: ${esc(CHECKS[f.id].title)}">Remove</button></li>`).join('')
     + ideas.map(({ id }) => `<li><span>${esc(IDEAS[id].title)} <small>Idea</small></span><button type="button" data-drop="idea:${id}" aria-label="Remove: ${esc(IDEAS[id].title)}">Remove</button></li>`).join('');
   $('fix-many').hidden = mine.length <= START_FIXES; $('fix-none').hidden = !!(mine.length + ideas.length);
-  $('fix-none').innerHTML = first ? `No fixes yet. Tick a suggestion and it appears here and in the prompt. <a href="#g-${first}">Go to the suggestions</a>` : 'This check found nothing to fix, so your prompt only asks the questions below.';
+  $('fix-none').innerHTML = first ? `No fixes yet. Tick a suggestion and it appears here and in the prompt. <a href="#g-${first}">Go to the suggestions</a>` : report.pages.length ? 'This check found nothing to fix, so your prompt only asks the questions below.' : 'We couldn’t read your site, so there are no fixes to list. Your prompt only asks the questions below.';
 }
 let copiedText = '', quiet;
 /** A short message by the count at the bottom, read aloud by screen readers. */
@@ -492,7 +522,7 @@ function cheer() {
 }
 $('judge').onchange = (e) => { e.target.checked ? judge.add(e.target.value) : judge.delete(e.target.value); update(); };
 
-$('copy').onclick = async () => { try { await navigator.clipboard.writeText($('out').value); copiedText = $('out').value; $('copied').textContent = 'Copied. Paste it into your AI, make the changes, then come back and check again.'; } catch { $('out').focus(); $('out').select(); $('copied').textContent = 'Your browser blocked copying. The text is selected, so copy it by hand.'; } };
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText($('out').value); copiedText = $('out').value; const left = report.findings.filter((f) => CHECKS[f.id].pri === 'critical' && !picks.has(f.id)).length; $('copied').textContent = `Copied. Paste it into your AI, make the changes, then come back and check again.${left ? ` ${left === 1 ? '1 more critical fix is' : `${left} more critical fixes are`} waiting, and we’ll pick the next ones for you then.` : ''}`; } catch { $('out').focus(); $('out').select(); $('copied').textContent = 'Your browser blocked copying. The text is selected, so copy it by hand.'; } };
 
 function writePrompt() {
   const chosen = report.findings.filter((f) => picks.has(f.id)), asks = JUDGMENT.filter((j) => judge.has(j.id)), ideas = (report.ideas?.offer || []).filter((i) => liked.has(i.id));
@@ -502,7 +532,7 @@ function writePrompt() {
     '- Keep my design, brand colors, wording and features the same except where a fix' + (ideas.length ? ' or idea' : '') + ' needs a change.',
     '- When a problem appears on many pages, fix it once in the shared code (template, component or stylesheet).',
     '- Open and look at each page below yourself first, at laptop size and phone size. If you can’t open them, ask me for screenshots.',
-    '- The checker is automated and can be wrong. Before changing anything, confirm that each problem is really there. If it’s already handled or isn’t really a problem, leave it alone and tell me why.',
+    '- Before changing anything, confirm that each problem is really there, because you can see things an automated check can’t. If it’s already handled or isn’t really a problem, leave it alone and tell me why.',
     '- If a fix needs a decision or facts from me, such as real wording or a real link, ask. Don’t make it up.'];
   let n = 0;
   for (const [k, p] of Object.entries(PRIORITIES)) {

@@ -1,6 +1,6 @@
 // Wording rules, phone settings, and planted problems. Quick to run on its own: node test/planted.mjs
 import assert from 'node:assert/strict';
-import { execSync } from 'node:child_process'; import { createRequire } from 'node:module'; import { start } from '../dev-server.mjs';
+import { execSync } from 'node:child_process'; import { createRequire } from 'node:module'; import { start } from '../dev-server.mjs'; import { settle } from '../worker.js';
 const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright'); await start(8875); const b = await chromium.launch(), p = await b.newPage(); await p.goto('http://127.0.0.1:8875/');
 const wrong = await p.evaluate(async () => { const E = await import('/engine.js'), out = [];
  const f = (want, l) => l.forEach((t) => E.isFiller(t) !== want && out.push(`filler ${want}: ${t}`)), q = (want, l) => l.forEach((t) => E.isPushy(t) !== want && out.push(`pushy ${want}: ${t}`));
@@ -27,6 +27,12 @@ assert.deepEqual(wrong, []);
 
 // Whole pages, served from here: each planted problem is caught, and a careful version of the same page isn't flagged.
 const html = (vp, main, css = '') => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="${vp}"><title>T</title><meta name="description" content="d">${css}<style>body{font:16px/1.5 Arial;color:#222;background:#fff}.tile,.menu-item{cursor:pointer}</style></head><body><header><nav><a href="/">Home</a></nav></header><main><h1>Shop</h1>${main}<a href="mailto:a@b.co" style="display:inline-block;padding:12px;background:#555;color:#fff">Email us</a></main></body></html>`, OK = 'width=device-width, initial-scale=1';
+/** A page where a script put a link inside a link, saved the way the live tool saves it. */
+async function saved(words) {
+  const q = await b.newPage(); await q.setContent(html(OK, '<div id="spot"></div>'));
+  await q.evaluate((w) => { const a = document.createElement('a'); a.href = '/visit'; a.innerHTML = '<div></div>'; const i = document.createElement('a'); i.href = '/visit'; i.textContent = w; const p = document.createElement('p'); p.append(i); a.firstChild.append(p); document.getElementById('spot').append(a); }, words);
+  await q.evaluate(settle); const h = await q.content(); await q.close(); return h;
+}
 const pages = {
   locked: [html('width=1280', '<p>Hello there.</p>'), ['noViewport'], []],
   starter: [html(OK, "<p>I'm a paragraph. <b>Click here</b> to add your own text and edit me.</p>"), ['lorem'], []],
@@ -72,6 +78,12 @@ const pages = {
   // Someone using a contrast theme gets the site's own colors measured, not the theme's.
   themepale: [html(OK, '<p style="color:#bbb">Pale words that are hard to read.</p>'), ['contrast'], []],
   themefine: [html(OK, '<p>Hello there. <a href="/x">Read about our bread</a></p><button>Order</button>').replace('color:#222;background:#fff', ''), [], ['contrast']],
+  // A small line just above a big heading: clear of short letters, but touching tall ones.
+  tuckfine: [html(OK, '<p style="margin:0 0 -14px;font-size:16px">Since 1984 in Marlow</p><h2 style="font-size:72px;line-height:.8;margin:0">our menu</h2>'), [], ['covered']],
+  tuck: [html(OK, '<p style="margin:0 0 -14px;font-size:16px">Since 1984 in Marlow</p><h2 style="font-size:72px;line-height:.8;margin:0">real bread</h2>'), ['covered'], []],
+  nested: [await saved('Loaf of the week'), [], ['noName']],
+  nestedbare: [await saved(''), ['noName'], []],
+  closed: ['<!doctype html><html lang="en"><head><title>App</title></head><body><div id="root"></div><script src="/app.js"></script></body></html>', [], []],
   photofine: [html(OK, '<section style="position:relative;height:300px"><img src="/bread.jpg" alt="Bread" width="900" height="300" style="position:absolute"><div style="position:absolute;inset:0;background:rgba(0,0,0,.75)"></div><h2 style="position:absolute;top:100px;color:#fff">Baked at dawn</h2><p style="position:absolute;top:200px;background:#fff;color:#222">Open daily</p></section>'), [], ['onPhoto', 'contrast']],
   logos: [html(OK, '<div style="position:relative;height:220px"><img src="/a.png" alt="Bread" width="200" height="200" style="position:absolute;left:0;background:#fff"><img src="/b.png" alt="Loaves" width="200" height="200" style="position:absolute;left:150px;background:#fff"></div>'), ['picsOverlap'], []],
   logosfine: [html(OK, '<div style="position:relative;height:220px"><img src="/a.png" alt="Bread" width="200" height="200" style="position:absolute;left:0"><img src="/b.png" alt="New" width="50" height="50" style="position:absolute;left:10px;top:10px"><img src="/c.png" alt="Loaves" width="200" height="200" style="position:absolute;left:210px"></div>'), [], ['picsOverlap']],
@@ -101,9 +113,9 @@ const pages = {
 };
 const todo = Object.entries(pages), results = []; await Promise.all([0, 1, 2, 3, 4, 5].map(async () => { let t; while ((t = todo.shift())) results.push(await one(t)); }));
 async function one([k, [body, must, mustnt]]) {
-  const q = await b.newPage(/^theme/.test(k) ? { forcedColors: 'active', colorScheme: 'dark' } : {}); await q.route('**/api/**', (r) => { const u = new URL(r.request().url()), to = u.searchParams.get('url') || ''; if (/jumpunsure|redrawn/.test(k) && u.pathname === '/api/render') return r.fulfill({ status: 501, json: { error: 'no-browser' } }); if (u.pathname === '/api/links') { const l = JSON.parse(r.request().postData()), seen = {}; l.forEach((x) => (seen[x] = /soft.*loaf/.test(x) ? { title: 'Rosa', h1: 'Sorry, that page can’t be found', size: 200, at: x } : { title: 'Buns', h1: 'Buns', at: 'https://x.example/buns' })); return r.fulfill({ json: { checked: l.length, dead: {}, unsure: {}, seen } }); } return new URL(to || 'https://x.example').pathname === '/' && !/googleapis/.test(to) ? r.fulfill({ body, headers: { 'content-type': 'text/plain', 'x-final-url': to } }) : r.fulfill({ status: 502, json: { error: 'status-404' } }); });
+  const q = await b.newPage(/^theme/.test(k) ? { forcedColors: 'active', colorScheme: 'dark' } : {}); await q.route('**/api/**', (r) => { const u = new URL(r.request().url()), to = u.searchParams.get('url') || ''; if (/jumpunsure|redrawn|closed/.test(k) && u.pathname === '/api/render') return r.fulfill({ status: 501, json: { error: 'no-browser' } }); if (u.pathname === '/api/links') { const l = JSON.parse(r.request().postData()), seen = {}; l.forEach((x) => (seen[x] = /soft.*loaf/.test(x) ? { title: 'Rosa', h1: 'Sorry, that page can’t be found', size: 200, at: x } : { title: 'Buns', h1: 'Buns', at: 'https://x.example/buns' })); return r.fulfill({ json: { checked: l.length, dead: {}, unsure: {}, seen } }); } return new URL(to || 'https://x.example').pathname === '/' && !/googleapis/.test(to) ? r.fulfill({ body, headers: { 'content-type': 'text/plain', 'x-final-url': to } }) : r.fulfill({ status: 502, json: { error: 'status-404' } }); });
   await q.goto('http://127.0.0.1:8875/'); await q.fill('#url', `https://${k}.example/`); await q.click('#ask .go'); await q.waitForSelector('#pick:not([hidden])'); await q.click('#scan'); await q.waitForSelector('#report:not([hidden])', { timeout: 40000 });
-  const r = await q.evaluate(() => ({ ids: secondLook.report.findings.map((f) => f.id), good: secondLook.report.good.join(), n: document.getElementById('dial-n').textContent, not: document.getElementById('not').textContent, title: document.getElementById('h-report').textContent, cheer: document.querySelector('#a-next.cheer')?.innerText.replace(/\s+/g, ' ') || '', hits: secondLook.report.findings.flatMap((f) => f.hits.map((h) => f.id + ': ' + (h.note || '') + ' ' + (h.snippet || ''))) }));
+  const r = await q.evaluate(() => ({ ids: secondLook.report.findings.map((f) => f.id), good: secondLook.report.good.join(), n: document.getElementById('dial-n').textContent, not: document.getElementById('not').textContent, sum: document.getElementById('sum').textContent, zeros: !document.getElementById('tally').hidden, none: document.getElementById('fix-none').textContent, title: document.getElementById('h-report').textContent, cheer: document.querySelector('#a-next.cheer')?.innerText.replace(/\s+/g, ' ') || '', hits: secondLook.report.findings.flatMap((f) => f.hits.map((h) => f.id + ': ' + (h.note || '') + ' ' + (h.snippet || ''))) }));
   if (k === 'unstyled') await q.screenshot({ path: '/tmp/unstyled.png', fullPage: true });
   await q.close(); return [k, r, must, mustnt];
 }
@@ -112,7 +124,7 @@ const R = Object.fromEntries(results);
 assert.equal(R.soft.hits.filter((h) => h.startsWith('brokenLinks')).length, 1); assert.match(R.soft.hits.join(), /opens but says/); assert.match(R.jumpunsure.not, /jump to a section/); assert.doesNotMatch(R.jumpunsure.good, /jump to a section/); assert.match(R.jumpfine.good, /jump to a section/);
 assert.equal(R.label.hits.filter((h) => h.startsWith('noLabel')).length, 2); assert.equal(R.fake.hits.filter((h) => h.startsWith('noKeyboard')).length, 2); assert.doesNotMatch(R.locked.good, /fit phone/);
 assert.doesNotMatch(R.hinted.good, /Tab key skips/); assert.match(R.hinted.not, /look clickable/); assert.doesNotMatch(R.skipped.good, /Tab key skips/); assert.match(R.skipped.not, /look clickable/); assert.match(R.twice.good, /Tab key skips/); assert.match(R.careful.good, /Tab key skips/);
-assert.match(R.redrawn.not, /text sizes/); assert.match(R.lateoutline.not, /Tab key/); assert.doesNotMatch(R.lateoutline.good, /outline/); assert.equal(R.photo.hits.filter((h) => h.startsWith('onPhoto')).length, 2); assert.doesNotMatch(R.redrawn.good, /Text is a comfortable|Body text|Nothing covers|small set of fonts/); assert.equal(R.unstyled.n, '–'); assert.match(R.unstyled.title, /only check part/); assert.equal(R.lettering.n, '100');
+assert.match(R.redrawn.not, /text sizes/); assert.match(R.lateoutline.not, /Tab key/); assert.doesNotMatch(R.lateoutline.good, /outline/); assert.equal(R.photo.hits.filter((h) => h.startsWith('onPhoto')).length, 2); assert.doesNotMatch(R.redrawn.good, /No very small text|Nothing covers|small set of fonts/); assert.equal(R.unstyled.n, '–'); assert.match(R.unstyled.title, /only check part/); assert.equal(R.lettering.n, '100');
 // The celebration only shows when there's nothing anyone has to fix, and says when part of the check was missing.
 console.log(R.lettering.cheer, '|', R.astray.cheer, '|', R.twice.cheer); assert.match(R.lettering.cheer, /^Nothing to fix/); assert.match(R.astray.cheer, /^Nothing you have to fix/); assert.equal(R.unstyled.cheer, ''); assert.equal(R.crash.cheer, '');
 assert.deepEqual(await p.evaluate(async () => { const { CHEER, VOICES } = await import('/checks.js'); return Object.values(CHEER).flatMap((c) => Object.keys(VOICES).filter((v) => c[v]?.length !== 2)); }), []);
@@ -121,4 +133,5 @@ for (const k of ['ghostfine', 'themefine']) { assert.doesNotMatch(R[k].not, /alm
 // The logo blinks, makes a sound only when tapped, and leads back to the start from anywhere else.
 { const q = await b.newPage(); await q.addInitScript(() => { window.sounds = 0; const A = window.AudioContext; window.AudioContext = class extends A { constructor() { super(); window.sounds++; } }; }); await q.goto('http://127.0.0.1:8875/'); await q.waitForSelector('.brand svg.blink'); assert.equal(await q.evaluate(() => window.sounds), 0);
   assert.equal(await q.getByRole('link', { name: 'Second Look', exact: true }).count(), 1); await q.click('.brand'); assert.equal(await q.evaluate(() => window.sounds), 1); assert.ok(await q.isVisible('#start')); await q.close(); }
+assert.match(R.closed.title, /couldn’t check/); assert.match(R.closed.sum, /builds itself with JavaScript/); assert.equal(R.closed.zeros, false); assert.match(R.closed.none, /couldn’t read your site/); assert.equal(R.small.zeros, true);
 console.log('All word and page checks passed'); await b.close(); process.exit(0);

@@ -52,7 +52,7 @@ A seventh character, Ziggy, suggests ways to make a site feel livelier. Those id
 
 ## What it can't check
 
-- **It won't catch everything**, and it can get a call wrong. Look through your site yourself too.
+- **Two sets of eyes are better than one.** Second Look checks for 57 common problems, but no tool catches everything, so look through your site yourself too.
 - **It can't judge taste or meaning**, such as whether your main message is clear. It offers those as questions for your AI instead.
 - **It can't measure text over a photo or video.** It points those spots out for you to look at.
 - **It only sees public pages**, not anything behind a login.

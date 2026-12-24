@@ -28,6 +28,9 @@ Both need Playwright installed globally (`npm install -g playwright`, then `npx 
 - **Missing scores.** An area shows no score when under 70% of it could be measured. There's no overall score when under 80% of everything could be.
 - **Phone version.** Pages are also requested the way a phone would, because some website builders send phones a different page.
 - **Nearly invisible text** (under 1.2 to 1) is named but not scored, because it could be hidden on purpose.
+- **Lines that touch.** Two lines count as running into each other only when their real letters do. `letters()` in `overlap.js` measures each word.
+- **Links inside links.** `settle()` in `worker.js` marks them before a page is saved, because saving splits them into empty pieces that would look nameless.
+- **Since your last check.** Scores are compared only when the pages, the kind of check and the rules match. Raise `RULES` in `app.js` when checks or scoring change.
 - **Contrast themes.** The measured copy keeps the website's own colors, while Second Look follows the visitor's theme.
 - **Logo.** It blinks once when the page opens, and makes a sound only when tapped. It stays still for people who ask for less motion.
 - **Free plan limits.** Cloudflare's free plan allows one browser page every 10 seconds and 10 minutes a day, so the tool waits between pages.
