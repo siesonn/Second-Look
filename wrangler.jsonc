@@ -4,5 +4,9 @@
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
   "browser": { "binding": "BROWSER" },
-  "ratelimits": [{ "name": "LIMITER", "namespace_id": "4101", "simple": { "limit": 240, "period": 60 } }]
+  "ratelimits": [{ "name": "LIMITER", "namespace_id": "4101", "simple": { "limit": 240, "period": 60 } }, { "name": "HELLO_LIMITER", "namespace_id": "4102", "simple": { "limit": 5, "period": 60 } }],
+  // The contact form. Use your own database, and set ALERT_TO and ALERT_FROM as secrets to get each message by email.
+  // Table: CREATE TABLE messages (id INTEGER PRIMARY KEY, sent_at TEXT NOT NULL, about TEXT NOT NULL, message TEXT NOT NULL, website TEXT NOT NULL DEFAULT '', name TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '')
+  "d1_databases": [{ "binding": "MESSAGES", "database_name": "second-look-messages", "database_id": "YOUR-DATABASE-ID" }],
+  "send_email": [{ "name": "EMAIL" }]
 }

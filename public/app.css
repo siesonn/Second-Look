@@ -203,3 +203,10 @@ textarea{width:100%;font:15px/1.55 ui-monospace,Menlo,Consolas,monospace;padding
 @media(max-width:520px){.areas .cheer{padding:22px 16px}.squad{gap:6px}.areas .cheer p{font-size:17px}}
 /* On phones the score sits beside the area's name and the zone name goes under the bar, so names never split mid-word. */
 @media(max-width:520px){.areas li:not(.next,.cheer){grid-template-columns:minmax(0,1fr) auto auto}.areas .who{grid-area:1/1/2/3}.areas .read{display:contents}.areas .read b{grid-area:1/3;justify-self:end}.areas .meter{grid-row:2}.areas li:not(.next,.cheer) small{grid-area:3/1}.areas .read span{grid-area:3/2/4/4;justify-self:end}.areas .unknown .who,.areas li.unknown:not(.next,.cheer) small{grid-column:1/-1}.areas li.unknown:not(.next,.cheer) small{grid-row:2}}
+/* The contact form in the footer */
+.hello .card{margin-top:20px;gap:24px}.foot .hello .card p{margin:0;max-width:none}.hello .big span{font-weight:400;color:var(--soft)}.hello label.big{display:block}
+.hello .voices{margin-top:12px}.ask-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px 40px;align-items:stretch}.ask-grid>div{display:flex;flex-direction:column}.ask-grid>div:last-child{gap:20px}.ask-grid .help{margin:2px 0 0}
+.hello input[type=text],.hello input[type=email],.hello textarea{width:100%;margin-top:8px;font:400 16px/1.5 Lexend,Verdana,sans-serif;padding:12px 14px;min-height:52px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink)}.hello textarea{flex:1;min-height:200px}
+.hello [aria-invalid=true]{border-color:var(--red)}.hello .ask-grid .err{margin-top:8px}.trap{position:absolute;left:-999px;width:1px;height:1px;overflow:hidden}
+.send{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}.send .err{flex:1 1 260px}.foot .sent{font-weight:600}.sent:empty{display:none}
+@media(max-width:760px){.ask-grid{grid-template-columns:1fr}}

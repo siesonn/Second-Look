@@ -80,7 +80,7 @@ await w.click('.brand'); await w.waitForSelector('#start:not([hidden])', { timeo
 const own = await browser.newPage(); await own.goto('http://127.0.0.1:8802/'); await own.fill('#url', 'http://127.0.0.1:8802/'); await own.click('#ask .go'); await own.waitForSelector('#pick:not([hidden])'); await own.click('#scan'); await own.waitForSelector('#report:not([hidden])', { timeout: 60000 }); const o = await own.evaluate(() => window.secondLook.report.findings.map((f) => [f.id, f.hits[0].note, f.hits[0].snippet])); console.log('itself:', JSON.stringify(o)); assert.deepEqual(o.map((x) => x[0]).filter((x) => !['notHttps', 'noContact'].includes(x)), []);
 // One main heading and its own tab title on each screen, distinct names, and a short starting set of fixes.
 for (const q of [bad.p, own]) { assert.equal(await q.locator('h1:visible').count(), 1); assert.match(await q.title(), /^Report for/); const names = await q.$$eval('#groups summary, #groups [data-group]', (l) => l.map((x) => x.textContent)); assert.equal(new Set(names).size, names.length); }
-assert.match(await own.getAttribute('.hello a', 'href'), /^https:\/\/docs\.google\.com\/forms\/.+\/viewform$/); assert.match(await own.textContent('.foot'), /contact form is separate and run by Google/); await own.click('.foot summary'); await own.click('#forget'); assert.equal(await own.evaluate(() => Object.keys(localStorage).length), 0);
+assert.match(await own.textContent('.foot'), /contact form is the one place where our server saves something/); await own.click('.foot summary'); await own.click('#forget'); assert.equal(await own.evaluate(() => Object.keys(localStorage).length), 0);
 const bp = await scan(8803, '/bad/'); assert.equal(await bp.p.locator('.item > input:checked').count(), 5); assert.ok(await bp.p.isHidden('#fix-many')); await bp.p.locator('[data-group]').first().click(); assert.ok(await bp.p.isVisible('#fix-many'));
 // Movement: every planted problem is found, and careful movement raises nothing. Ideas never touch the score.
 const moves = ['flashing', 'endlessMotion', 'motionForced', 'hiddenUntilMotion'], J = await scan(8802, '/jumpy/'), C = await scan(8802, '/calm/'), ideasOf = (x) => x.p.evaluate(() => window.secondLook.report.ideas);
@@ -95,4 +95,28 @@ await J.p.locator('[data-idea]').first().check(); assert.equal(await J.p.textCon
   assert.deepEqual(await p.evaluate(() => window.secondLook.report.pages.map((x) => x.url)), before); assert.ok(await p.evaluate(() => window.secondLook.report.findings.some((f) => f.id === 'altMissing'))); const since = await p.textContent('#since'); console.log(since); assert.match(since, /^(Down from \d+ to \d+ since|Still \d+, the same as) your last check\. New: “/); assert.ok(await p.isVisible('#since'));
   await p.locator('#h-good').evaluate((x) => scrollTo(0, x.getBoundingClientRect().top + scrollY - 200)); const at = await p.evaluate(() => scrollY); await p.reload(); await p.waitForSelector('#report:not([hidden])'); await p.waitForTimeout(400); assert.ok(at > 500 && Math.abs((await p.evaluate(() => scrollY)) - at) < 4, 'lost the place'); assert.ok(await p.isVisible('#since')); console.log('check again: ok'); }
 const { IDEAS } = await import('../public/ideas.js'); for (const [id, c] of Object.entries(IDEAS)) for (const v of Object.keys(VOICES)) assert.ok(c[v]?.length > 10, `${id} has no ${v} wording`);
+// The contact form: a real SQL database stands in for the one online, and a list stands in for email.
+{
+  const { DatabaseSync } = await import('node:sqlite'), db = new DatabaseSync(':memory:'), sent = []; let mailWorks = true, calm = true;
+  db.exec("CREATE TABLE messages (id INTEGER PRIMARY KEY, sent_at TEXT NOT NULL, about TEXT NOT NULL, message TEXT NOT NULL, website TEXT NOT NULL DEFAULT '', name TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '')");
+  const env = { ALERT_TO: 'owner@example.com', ALERT_FROM: 'alerts@example.com', EMAIL: { send: async (m) => { if (!mailWorks) throw new Error('down'); sent.push(m); } }, HELLO_LIMITER: { limit: async () => ({ success: calm }) },
+    MESSAGES: { prepare: (sql) => ({ bind: (...v) => ({ run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...v).changes) } }) }) }) } };
+  const s3 = await start(8804, { env }), rows = () => db.prepare('SELECT * FROM messages ORDER BY id').all();
+  const post = (body, site = 'same-origin') => fetch('http://127.0.0.1:8804/api/hello', { method: 'POST', headers: site ? { 'sec-fetch-site': site } : {}, body: typeof body === 'string' ? body : JSON.stringify(body) }).then((r) => r.status);
+  const good = { about: 'I have an idea', message: 'Hi', took: 9000 };
+  assert.notEqual(await post(good, ''), 200); assert.equal(await post(good, 'cross-site'), 403); assert.equal(await post('nope'), 400); assert.equal(await post('null'), 400);
+  assert.equal(await post({ ...good, company: 'x' }), 422); assert.equal(await post({ ...good, took: 200 }), 422); assert.equal(await post({ ...good, took: undefined }), 422);
+  assert.equal(await post({ ...good, about: 'Buy now' }), 400); assert.equal(await post({ ...good, message: '  ' }), 400); assert.equal(await post({ ...good, email: 'nope' }), 400); assert.equal(await post({ ...good, message: 'x'.repeat(4001) }), 413); assert.equal(await post('x'.repeat(20001)), 413);
+  assert.equal(rows().length, 0); assert.equal(sent.length, 0);
+  const h = await browser.newPage(); const errs = []; h.on('pageerror', (e) => errs.push(e.message)); await h.goto('http://127.0.0.1:8804/');
+  assert.ok(await h.isHidden('#hello')); await h.click('#hello-open'); assert.ok(await h.isVisible('#hello')); await h.click('#hello .go');
+  assert.ok(await h.textContent('#about-err')); assert.ok(await h.textContent('#message-err')); assert.equal(await h.evaluate(() => document.activeElement.name), 'about');
+  await h.locator('#about input').nth(1).check(); await h.fill('#message', "It said 'faint' \"<b>\"; DROP TABLE messages;"); await h.fill('#email', 'nope'); await h.click('#hello .go'); assert.ok(await h.textContent('#email-err')); assert.equal(await h.textContent('#about-err'), ''); assert.equal(await h.evaluate(() => document.activeElement.id), 'email');
+  await h.fill('#email', 'sam@example.com'); await h.fill('#website', 'example.com'); await h.waitForTimeout(3000); calm = false; await h.click('#hello .go'); await h.waitForFunction(() => document.getElementById('hello-err').textContent); assert.match(await h.textContent('#hello-err'), /Wait a minute/); assert.match(await h.inputValue('#message'), /DROP TABLE/); assert.equal(rows().length, 0);
+  calm = true; await h.click('#hello .go'); await h.waitForFunction(() => /Thank you/.test(document.getElementById('hello-done').textContent)); assert.ok(await h.isHidden('#hello')); assert.equal(await h.inputValue('#message'), '');
+  assert.equal(rows().length, 1); assert.equal(rows()[0].message, "It said 'faint' \"<b>\"; DROP TABLE messages;"); assert.equal(rows()[0].email, 'sam@example.com'); assert.equal(sent.length, 1); assert.equal(sent[0].to, 'owner@example.com'); assert.match(sent[0].text, /DROP TABLE[^]*sam@example\.com/); assert.deepEqual(errs, []);
+  mailWorks = false; assert.equal(await post(good), 200); assert.equal(rows().length, 2); // a failed email never loses the message
+  for (let i = rows().length; i < 100; i++) await post(good); assert.equal(await post(good), 429); assert.equal(rows().length, 100);
+  await h.close(); s3.close();
+}
 console.log('All checks passed'); await browser.close(); s.close(); s2.close(); site.close(); process.exit(0);

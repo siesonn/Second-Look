@@ -105,9 +105,20 @@
   </section>
 </main>
 <footer class="foot"><div class="wrap">
-  <section class="hello"><h2>Say hello</h2>
+  <section class="hello" aria-labelledby="h-hello"><h2 id="h-hello" tabindex="-1">Say hello</h2>
   <p>Did something go wrong, or does a suggestion seem off? Have a question or an idea? Tell us. It only takes a minute.</p>
-  <a class="quiet" href="https://docs.google.com/forms/d/e/1FAIpQLSeBtnIVxshh2bFfxiJvFEx_xd8wm61aU9vDoIRRmlR9wJHG_g/viewform" target="_blank" rel="noopener">Open the contact form<span class="sr"> (opens in a new tab)</span></a></section>
+  <button type="button" class="quiet" id="hello-open" aria-expanded="false" aria-controls="hello">Write to us</button>
+  <form id="hello" class="card" novalidate hidden>
+    <fieldset id="about" tabindex="-1" aria-describedby="about-err"><legend class="big">What’s this about?</legend><p id="about-err" class="err" role="alert"></p><div class="voices"><label><input type="radio" name="about" value="Something isn’t working"><span>Something isn’t working</span></label><label><input type="radio" name="about" value="A suggestion in my report seems wrong"><span>A suggestion in my report seems wrong</span></label><label><input type="radio" name="about" value="I have an idea"><span>I have an idea</span></label><label><input type="radio" name="about" value="I have a question"><span>I have a question</span></label><label><input type="radio" name="about" value="Something else"><span>Something else</span></label></div></fieldset>
+    <div class="ask-grid"><div><label for="message" class="big">What would you like to tell us?</label><p id="message-help" class="help">If something went wrong, say what you expected and what happened instead. Please leave out passwords and private details.</p>
+      <textarea id="message" rows="9" maxlength="4000" aria-required="true" aria-describedby="message-help message-err"></textarea><p id="message-err" class="err" role="alert"></p></div>
+    <div><div><label for="website" class="big">Which website were you checking? <span>(optional)</span></label><p id="website-help" class="help">Handy if it’s about your report, because we can’t see that from here.</p><input id="website" type="text" inputmode="url" maxlength="300" autocapitalize="none" spellcheck="false" aria-describedby="website-help"></div>
+      <div><label for="name" class="big">What should we call you? <span>(optional)</span></label><input id="name" type="text" maxlength="100" autocomplete="given-name"></div>
+      <div><label for="email" class="big">What’s your email address? <span>(optional)</span></label><p id="email-help" class="help">Only if you’d like a reply. We won’t use it for anything else.</p><input id="email" type="email" maxlength="200" autocomplete="email" aria-describedby="email-help email-err"><p id="email-err" class="err" role="alert"></p></div></div></div>
+    <div class="trap" aria-hidden="true"><label for="company">Leave this empty</label><input id="company" type="text" tabindex="-1" autocomplete="off"></div>
+    <div class="send"><button class="go" type="submit">Send message</button><p id="hello-err" class="err" role="alert"></p></div>
+  </form>
+  <p id="hello-done" class="sent" role="status"></p></section>
   <h2>Your privacy</h2>
   <p>You don’t have to tell us who you are to use Second Look, and we don’t keep a record of the websites you check. No sign-up, ads, cookies or visitor counting.</p>
   <details><summary>What happens to what you enter</summary><ul>
@@ -115,7 +126,7 @@
     <li><b>The checking happens in your browser.</b> It loads pictures and fonts straight from the website you’re checking, the same as if you had visited it. The lettering on this page comes from Google Fonts.</li>
     <li><b>Your internet address</b> is seen by those companies, as it is on any website. Our server uses it only to stop one person making too many requests at once.</li>
     <li><b>Saved in this browser only:</b> your last address, feedback style, page list, who you say your site is for, and latest report with your place in it and what changed since the one before. Your prompt goes nowhere until you copy and paste it.</li>
-    <li><b>The contact form</b> is separate and run by Google. If you send it, your answers are saved there so we can read them. Your name and email are optional, and we use your email only to reply. We can’t see your report.</li></ul>
+    <li><b>The contact form</b> is the one place where our server saves something, and only when you press Send. We keep your message, the date, and anything you add in the optional boxes in private storage on Cloudflare, and a copy comes to us by email. We use it only to read and answer you. It’s kept apart from your checks, so we can’t see your report. To have a message deleted, send us another one asking us to.</li></ul>
     <button type="button" class="quiet" id="forget">Delete what’s saved in this browser</button> <span id="forgot" role="status"></span></details>
 </div></footer>
 <div id="stage" aria-hidden="true"></div>

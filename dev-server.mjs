@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { makeHandler, safeUrl } from './worker.js';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
-export function start(port = 8787, { render, testHosts = [] } = {}) {
+export function start(port = 8787, { render, testHosts = [], env } = {}) {
   const allow = (u) => { try { const x = new URL(u); if (testHosts.includes(x.host)) return x; } catch { return null; } return safeUrl(u); };
   const handle = makeHandler({ render, allow });
   const root = new URL('./public/', import.meta.url).pathname;
@@ -12,7 +12,7 @@ export function start(port = 8787, { render, testHosts = [] } = {}) {
     const url = `http://${req.headers.host}${req.url}`;
     if (req.url.startsWith('/api/')) {
       const body = req.method === 'POST' ? await new Promise((r) => { let b = ''; req.on('data', (c) => (b += c)).on('end', () => r(b)); }) : undefined;
-      const r = await handle(new Request(url, { method: req.method, headers: req.headers, body }));
+      const r = await handle(new Request(url, { method: req.method, headers: req.headers, body }), env);
       res.writeHead(r.status, Object.fromEntries(r.headers)); return res.end(Buffer.from(await r.arrayBuffer().catch(() => new ArrayBuffer(0))));
     }
     const p = normalize(new URL(url).pathname), file = join(root, p === '/' ? 'index.html' : p);

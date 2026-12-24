@@ -47,7 +47,7 @@ A seventh character, Ziggy, suggests ways to make a site feel livelier. Those id
 - **Feedback in a voice you can hear.** The same finding is written four ways, because "contrast ratio" helps one person and puts off another.
 - **Characters with jobs, used lightly.** They make the areas easy to remember, and stay out of the way of the advice.
 - **Honest about its limits.** Anything that couldn't be checked is listed, not counted as a pass. The report reminds you that two sets of eyes are better than one.
-- **Private by design.** The server doesn't save the websites you check. Your last report, and who you say your site is for, stay in your own browser.
+- **Private by design.** The server doesn't save the websites you check. Your last report, and who you say your site is for, stay in your own browser. Only a message you choose to send us is saved.
 
 ![A suggestion about faint text, with why it matters, how to fix it, and where it was found](docs/images/suggestion.jpg)
 
@@ -61,7 +61,7 @@ A seventh character, Ziggy, suggests ways to make a site feel livelier. Those id
 
 ## Say hello
 
-Found a problem, or have an idea? Use the [contact form](https://docs.google.com/forms/d/e/1FAIpQLSeBtnIVxshh2bFfxiJvFEx_xd8wm61aU9vDoIRRmlR9wJHG_g/viewform).
+Found a problem, or have an idea? Open [Second Look](https://second-look.pivot-labs.workers.dev) and press “Write to us” at the bottom of the page.
 
 ## How it was made
 

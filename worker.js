@@ -1,5 +1,6 @@
 // The only server code. It fetches public pages on the visitor's behalf, because a browser
-// isn't allowed to read other websites. It stores nothing and runs nothing it fetches.
+// isn't allowed to read other websites. It runs nothing it fetches and keeps nothing about a check.
+// The one thing it stores is a message someone chooses to send from the contact form (see `hello` below).
 const MAX_BYTES = 4_000_000;
 const UA = 'Mozilla/5.0 (compatible; SecondLookUXChecker/1.0)';
 // Some sites, such as those made with Wix, only send their phone version to something that says it's a phone.
@@ -47,10 +48,41 @@ async function opening(r) {
 }
 const ODD = /404|found|find|exist|sorry|oops|lost|missing|gone|available|error|wrong|nothing|nowhere|awkward|uh[- ]?oh|hmm/i;
 
+// ---- contact form ----
+const ABOUT = ['Something isn’t working', 'A suggestion in my report seems wrong', 'I have an idea', 'I have a question', 'Something else'];
+const LONGEST = { message: 4000, website: 300, name: 100, email: 200 };
+const PER_DAY = 100; // far more than a real day brings, so a flood can't fill the storage or the owner's inbox
+/** Saves a message in a private database and, if email alerts are set up, sends the owner a copy. */
+async function hello(request, env, ctx) {
+  if (!env.MESSAGES) return fail(501, 'no-storage');
+  // Browsers always say where a request comes from. A message without that wasn't sent from our page.
+  if (request.headers.get('sec-fetch-site') !== 'same-origin') return fail(403, 'forbidden');
+  if (env.HELLO_LIMITER) { const { success } = await env.HELLO_LIMITER.limit({ key: request.headers.get('cf-connecting-ip') || 'x' }); if (!success) return fail(429, 'busy'); }
+  const raw = await request.text(); if (raw.length > 20_000) return fail(413, 'too-long');
+  let d; try { d = JSON.parse(raw); } catch { return fail(400, 'form'); }
+  if (!d || typeof d !== 'object') return fail(400, 'form');
+  // People never see the "company" box, and nobody writes a message within 3 seconds of opening the form.
+  if (d.company || !(d.took >= 3000)) return fail(422, 'automatic');
+  const m = {}; for (const k of Object.keys(LONGEST)) { m[k] = typeof d[k] === 'string' ? d[k].trim() : ''; if (m[k].length > LONGEST[k]) return fail(413, 'too-long'); }
+  if (!ABOUT.includes(d.about) || !m.message || (m.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m.email))) return fail(400, 'form');
+  const now = new Date(), dayAgo = new Date(now - 86_400_000).toISOString();
+  const saved = await env.MESSAGES.prepare('INSERT INTO messages (sent_at, about, message, website, name, email) SELECT ?, ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM messages WHERE sent_at > ?) < ?')
+    .bind(now.toISOString(), d.about, m.message, m.website, m.name, m.email, dayAgo, PER_DAY).run();
+  if (!saved.meta.changes) return fail(429, 'full');
+  if (env.EMAIL && env.ALERT_TO && env.ALERT_FROM) {
+    const when = now.toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'full', timeStyle: 'short' });
+    const text = [`About: ${d.about}`, m.message, `Website: ${m.website || 'not given'}`, `Name: ${m.name || 'not given'}`, `Email: ${m.email || 'not given, so they don’t expect a reply'}`, `Sent ${when}, Eastern time, from the contact form on Second Look.`].join('\n\n');
+    // The message is already saved, so a failed alert isn't the visitor's problem.
+    const alert = env.EMAIL.send({ to: env.ALERT_TO, from: { email: env.ALERT_FROM, name: 'Second Look' }, subject: `Second Look: ${d.about}`, text }).catch((e) => console.error('alert not sent', e.code || e.name));
+    if (ctx) ctx.waitUntil(alert); else await alert;
+  }
+  return Response.json({ ok: true }, { headers: { 'cache-control': 'no-store' } });
+}
+
 const KINDS = { page: /html|xhtml/i, css: /css|text\/plain/i, xml: /xml|text\/plain/i };
 
 export function makeHandler({ render, allow = safeUrl } = {}) {
-  return async function handle(request, env = {}) {
+  return async function handle(request, env = {}, ctx) {
     const here = new URL(request.url);
     const site = request.headers.get('sec-fetch-site');
     if (site && site !== 'same-origin') return fail(403, 'forbidden'); // only this tool's own page may use it
@@ -85,6 +117,7 @@ export function makeHandler({ render, allow = safeUrl } = {}) {
         }));
         return Response.json({ checked: urls.length, dead, unsure, seen }, { headers: { 'cache-control': 'no-store' } });
       }
+      if (here.pathname === '/api/hello' && request.method === 'POST') return await hello(request, env, ctx);
       return fail(404, 'not-found');
     } catch (e) {
       return fail(502, ['address', 'redirects', 'slow-down', 'day-limit'].includes(e.message) ? e.message : e.name === 'TimeoutError' ? 'timeout' : 'unreachable');
@@ -117,8 +150,8 @@ async function browserRun(url, env, phone) {
 
 const api = makeHandler();
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const u = new URL(request.url);
-    return u.pathname.startsWith('/api/') ? api(request, env) : env.ASSETS.fetch(request);
+    return u.pathname.startsWith('/api/') ? api(request, env, ctx) : env.ASSETS.fetch(request);
   },
 };
