@@ -31,8 +31,10 @@ Both need Playwright installed globally (`npm install -g playwright`, then `npx 
 - **Lines that touch.** Two lines count as running into each other only when their real letters do. `letters()` in `overlap.js` measures each word.
 - **Links inside links.** `settle()` in `worker.js` marks them before a page is saved, because saving splits them into empty pieces that would look nameless.
 - **Since your last check.** Scores are compared only when the pages, the kind of check and the rules match. Raise `RULES` in `app.js` when checks or scoring change.
+- **Links that go nowhere** are skipped when nobody can see them. Links in a closed menu, or that only phones show, still count.
+- **Who the site is for** is kept in the browser with that site's address, so another site starts empty.
 - **Contrast themes.** The measured copy keeps the website's own colors, while Second Look follows the visitor's theme.
-- **Logo.** It blinks once when the page opens, and makes a sound only when tapped. It stays still for people who ask for less motion.
+- **Logo.** It blinks twice when the page opens, and makes a sound only when tapped. It stays still for people who ask for less motion.
 - **Free plan limits.** Cloudflare's free plan allows one browser page every 10 seconds and 10 minutes a day, so the tool waits between pages.
 
 ## Known limits

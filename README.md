@@ -18,7 +18,8 @@ People building their own website, especially with help from AI, who don't have 
 2. **Choose how you like your feedback:** professional UX designer, straight talk, supportive coach, or explain it like I'm 5. The style changes the wording, never the findings.
 3. **Read your health check.** Each page is looked at in laptop size and phone size. You get a score out of 100 and a score for each area.
 4. **Tick what you want to fix.** Every suggestion says why it matters, where it is, and how to know it's done.
-5. **Copy one prompt** into your AI, make the changes, and check again.
+5. **Say who your site is for**, if you like. It helps your AI give advice that fits those people.
+6. **Copy one prompt** into your AI, make the changes, and check again to see how your score changed.
 
 ![A health check for a made-up bakery website, scoring 6 out of 100, with a score card for each area](docs/images/health-check.jpg)
 
@@ -46,17 +47,21 @@ A seventh character, Ziggy, suggests ways to make a site feel livelier. Those id
 - **Feedback in a voice you can hear.** The same finding is written four ways, because "contrast ratio" helps one person and puts off another.
 - **Characters with jobs, used lightly.** They make the areas easy to remember, and stay out of the way of the advice.
 - **Honest about its limits.** Anything that couldn't be checked is listed, not counted as a pass. The report reminds you that two sets of eyes are better than one.
-- **Private by design.** The server doesn't save the websites you check. Your last report stays in your own browser.
+- **Private by design.** The server doesn't save the websites you check. Your last report, and who you say your site is for, stay in your own browser.
 
 ![A suggestion about faint text, with why it matters, how to fix it, and where it was found](docs/images/suggestion.jpg)
 
 ## What it can't check
 
 - **Two sets of eyes are better than one.** Second Look checks for 57 common problems, but no tool catches everything, so look through your site yourself too.
-- **It can't judge taste or meaning**, such as whether your main message is clear. It offers those as questions for your AI instead.
+- **It can't judge taste or meaning**, such as whether your main message is clear or your image descriptions are right. It offers those as questions for your AI instead.
 - **It can't measure text over a photo or video.** It points those spots out for you to look at.
 - **It only sees public pages**, not anything behind a login.
 - **A high score doesn't mean people enjoy your site.** Only real visitors can tell you that.
+
+## Say hello
+
+Found a problem, or have an idea? Use the [contact form](https://docs.google.com/forms/d/e/1FAIpQLSeBtnIVxshh2bFfxiJvFEx_xd8wm61aU9vDoIRRmlR9wJHG_g/viewform).
 
 ## How it was made
 
