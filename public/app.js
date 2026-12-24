@@ -179,6 +179,29 @@ function offerLast() {
 $('last-open').onclick = () => { const s = saved('sl-report'); if (!s) return offerLast(); run++; openSaved(s); if (found.length) step('pick'); step('report', false, s.at); };
 $('forget').onclick = () => { ['sl-report', 'sl-pages', 'sl-url', 'sl-voice', 'sl-whom'].forEach((k) => { try { localStorage.removeItem(k); } catch {} }); try { sessionStorage.removeItem('sl-place'); } catch {} $('url').value = ''; offerLast(); $('forgot').textContent = 'Deleted from this browser.' + (report ? ' The report on screen stays until you leave it.' : ''); if (report) delete report.id; };
 
+// ---- contact form ----
+let helloAt = 0;
+$('hello-open').onclick = () => { const open = $('hello').hidden; $('hello').hidden = !open; $('hello-open').setAttribute('aria-expanded', open); if (open) { helloAt = Date.now(); $('hello-done').textContent = ''; $('about').focus({ preventScroll: true }); $('h-hello').scrollIntoView(); } };
+$('hello').onsubmit = async (e) => {
+  e.preventDefault(); const form = $('hello'), btn = form.querySelector('.go'), val = (id) => $(id).value.trim(), about = form.querySelector('[name=about]:checked')?.value;
+  if (btn.disabled) return;
+  const wrong = [
+    ['about', !about && 'Pick the one that fits best.', form.querySelector('[name=about]')],
+    ['message', !val('message') && 'Write your message here first.'],
+    ['email', val('email') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email')) && 'That doesn’t look like a full email address. Check it, or leave this empty.'],
+  ].filter(([id, why]) => { $(id + '-err').textContent = why || ''; if (id !== 'about') $(id).setAttribute('aria-invalid', !!why); return why; });
+  $('hello-err').textContent = ''; if (wrong.length) return (wrong[0][2] || $(wrong[0][0])).focus();
+  btn.disabled = true; btn.textContent = 'Sending…';
+  let code; try {
+    const r = await fetch('/api/hello', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ about, message: val('message'), website: val('website'), name: val('name'), email: val('email'), company: $('company').value, took: Date.now() - helloAt }) });
+    code = r.ok && (await r.json()).ok ? 'ok' : (await r.json()).error;
+  } catch { code = 'offline'; }
+  btn.disabled = false; btn.textContent = 'Send message';
+  if (code !== 'ok') return ($('hello-err').textContent = { busy: 'That’s a few messages in a row. Wait a minute, then press Send again.', full: 'We’ve had a lot of messages today. Please try again tomorrow.', automatic: 'That was quick enough to look automatic. Wait a few seconds, then press Send again.' }[code] || 'Your message didn’t send. It’s still here, so check your connection and press Send again.');
+  const reply = val('email'); form.reset(); form.hidden = true; $('hello-open').setAttribute('aria-expanded', false);
+  $('hello-done').textContent = reply ? 'Thank you! Your message is on its way to us, and we’ll reply by email if it needs an answer.' : 'Thank you! Your message is on its way to us.'; $('hello-open').textContent = 'Write another message'; $('hello-open').focus({ preventScroll: true });
+};
+
 // ---- 1. home page ----
 $('ask').addEventListener('submit', async (e) => {
   e.preventDefault();

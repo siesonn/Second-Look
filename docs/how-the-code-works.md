@@ -10,7 +10,7 @@
 - `public/ideas.js`: Ziggy's optional ideas and when each is offered. They are never scored.
 - `public/crew.js`: drawings of the characters. Their names and jobs are under `AREAS` in `checks.js`.
 - `public/_headers`: the security rules sent with each page.
-- `worker.js`: the small server. It fetches public pages, because a browser isn't allowed to read other websites. It stores nothing and refuses private addresses.
+- `worker.js`: the small server. It fetches public pages, because a browser isn't allowed to read other websites. It keeps nothing about a check and refuses private addresses. It also takes messages from the contact form, saves them in a private database, and emails the owner a copy if that's set up.
 - `wrangler.jsonc`: Cloudflare settings. The `BROWSER` binding opens sites built with JavaScript.
 - `dev-server.mjs`: runs the tool on your own computer.
 
