@@ -7,7 +7,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 const pretty = (u) => { const x = new URL(u); return x.hostname.replace(/^www\./, '') + (x.pathname === '/' ? '' : decodeURI(x.pathname).replace(/\/$/, '')); };
-const RULES = 1; // raise this when a change to the checks or the scoring would move people's scores, so old and new ones aren't compared
+const RULES = 2; // raise this when a change to the checks or the scoring would move people's scores, so old and new ones aren't compared
 const MAX_PAGES = 20, CLOSELY = 3, LISTED = 200, SITEMAPS = 12, START_FIXES = 5;
 const number = (n) => n.toLocaleString('en');
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
@@ -388,6 +388,7 @@ function draw(chosen, ideas) {
     L.embeds && `What’s inside ${plural(L.embeds, 'embedded item')}, such as videos, maps or forms from other services.`,
     L.untested > 0 && `${plural(L.untested, 'link')} on your site ${L.untested === 1 ? 'wasn’t' : 'weren’t'} tested.`,
     'Anything that appears only after a click, such as pop-ups, menus and form errors.',
+    '<b id="not-access">Some accessibility needs a person to judge</b>, such as whether image descriptions are right, whether color is the only clue, and whether the Tab key moves in a sensible order. A high Accessibility score is a good sign, but it isn’t proof that a site meets accessibility standards.',
     'Pages behind a login.',
     'Whether real people find it easy. Watching two or three people use your site will show you more than any tool.',
   ].filter(Boolean).map((t) => `<li>${t}</li>`).join('');
@@ -491,6 +492,7 @@ function track() {
     li.className = zn.id + (zn.id === 'healthy' ? '' : ' worried'); li.querySelector('b').textContent = now[k]; li.querySelector('.read span').textContent = zn.name;
     li.querySelector('i').style.left = now[k] + '%'; const g = li.querySelector('em'); g.hidden = then[k] <= now[k]; g.style.left = then[k] + '%';
     li.querySelector('small').textContent = then[k] > now[k] ? `${then[k]} with your picked fixes` : costs ? plural(costs, 'thing') + ' to improve' : 'Nothing to fix in what was measured';
+    if (k === 'access' && now[k] === 100) li.querySelector('small').insertAdjacentHTML('beforeend', '. <a href="#not-access">See what needs a person</a>');
   }
   if (Object.keys(AREAS).every((k) => now[k] === null)) { $('a-next').hidden = true; return; }
   const [low, area] = Object.entries(AREAS).filter(([k]) => now[k] !== null).reduce((m, e) => (now[e[0]] < now[m[0]] ? e : m)), first = Object.keys(PRIORITIES).find((k) => $('g-' + k)), next = $('a-next');

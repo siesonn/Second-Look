@@ -67,7 +67,7 @@ export const IDEAS = {
     eli5: 'Imagine a gray drawing with one bright red balloon. You look right at the balloon!',
     why: 'One bright color used sparingly leads people to the main action and makes a site easier to remember.',
     skip: 'Skip it if black and white is your brand.',
-    how: 'Pick one accent color and use it for the main button, links and one or two details. Check that text on it reaches a contrast of 4.5 to 1.',
+    how: 'Pick one accent color and use it for the main button, links and one or two details. Check that text on it, and any links or words written in it, reach a contrast of 4.5 to 1. If the accent is too pale for links, use a darker shade for those.',
   },
   bands: {
     title: 'Vary the background between sections', has: 'Backgrounds that change between sections',
