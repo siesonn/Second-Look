@@ -83,6 +83,9 @@ const pages = {
   tuck: [html(OK, '<p style="margin:0 0 -14px;font-size:16px">Since 1984 in Marlow</p><h2 style="font-size:72px;line-height:.8;margin:0">real bread</h2>'), ['covered'], []],
   nested: [await saved('Loaf of the week'), [], ['noName']],
   nestedbare: [await saved(''), ['noName'], []],
+  // Links in a part of the page that's switched off don't make a menu. The same links in view do.
+  nonav: [html(OK, '<p><a href="/a">Cakes</a> <a href="/b">Bread</a> <a href="/c">Visit</a> <a href="/d">Orders</a></p>').replace(/<\/?nav[^>]*>/g, ''), ['landmarks'], []],
+  nonavoff: [html(OK, '<p hidden><a href="/a">Cakes</a> <a href="/b">Bread</a> <a href="/c">Visit</a> <a href="/d">Orders</a></p>').replace(/<\/?nav[^>]*>/g, ''), [], ['landmarks']],
   // Links that go nowhere: skipped when nobody can see them, but not in a closed menu or when only phones show them.
   deadhidden: [html(OK, '<div style="display:none"><a href="#">See the next loaf</a></div><a href=""></a>'), [], ['deadHref']],
   deadmenu: [html(OK, '<nav><ul style="display:none"><li><a href="#">Prices</a></li></ul></nav>'), ['deadHref'], []],
