@@ -145,6 +145,7 @@ textarea{width:100%;font:15px/1.55 ui-monospace,Menlo,Consolas,monospace;padding
 .promptband{padding-bottom:64px}
 @media(min-width:861px){.promptgrid>div:last-child{position:sticky;top:20px;align-self:start}}
 .item>input:not(:checked)+div>.in-it{display:none}.in-it{float:right;margin-left:14px;padding:3px 12px;border-radius:99px;background:#ebe5ff;color:#4a2fb8;font-size:15px;font-weight:600}
+.whom{margin:18px 0 24px}.whom .help{text-wrap:pretty}.whom label{font-weight:600}.whom label span{font-weight:400;color:#cdd3df}.promptband .whom input{border-color:transparent;font-size:16px}
 .inside h3{font-size:20px;font-weight:600}.inside h4{font-size:16px;font-weight:600;margin-top:16px}.promptband #fix-none{color:#d6d2ea;font-size:16px;margin-top:6px}.inside a{color:var(--lilac)}
 #fix-list{margin:6px 0 0;padding:0;list-style:none;counter-reset:fix}#fix-list li{counter-increment:fix;display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid #ffffff26;font-size:16px;line-height:1.35}#fix-list li::before{content:counter(fix) ".";font-weight:600;color:var(--lilac)}
 #fix-list button{min-height:44px;padding:0 4px;border:0;background:none;color:var(--lilac);font:inherit;font-size:16px;text-decoration:underline;cursor:pointer}#fix-list button:hover{color:#fff}
