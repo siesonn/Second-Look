@@ -153,6 +153,7 @@ textarea{width:100%;font:15px/1.55 ui-monospace,Menlo,Consolas,monospace;padding
 
 #ask .go{margin:4px 0 22px}.last{padding-top:16px}.last p{background:#fff;border-radius:var(--r);padding:2px 18px;display:flex;justify-content:center;align-items:center;gap:6px}.last p>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.last button{font:inherit;font-weight:600;color:var(--blue);text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0 6px;min-height:44px;white-space:nowrap;cursor:pointer}.last+.hero-in{padding-top:36px}.last[hidden]+.hero-in{padding-top:56px}@media(max-width:860px){.last+.hero-in{padding-top:24px}.last[hidden]+.hero-in{padding-top:36px}}
 #covered{font-size:18px;font-weight:600}.phone-only{display:none}.promptband #fix-many{margin:6px 0 10px}
+.hello{padding-bottom:32px;margin-bottom:32px;border-bottom:1px solid var(--line)}.foot a.quiet{display:inline-flex;align-items:center;text-decoration:none}
 .foot{background:var(--fog);padding-block:40px 56px}.foot h2{font-size:24px}.foot p{margin-top:8px;max-width:70ch}.foot li{position:relative;padding:8px 0 8px 22px;max-width:76ch}.foot li::before{content:"";position:absolute;left:2px;top:17px;width:8px;height:8px;border-radius:50%;background:var(--blue)}.foot li b{font-weight:600}.foot .quiet{margin-top:12px}#forgot{font-weight:600;margin-left:8px}
 /* On phones the report is short: compact area cards, and only the title and one line of each suggestion until it's opened. */
 @media(max-width:520px){

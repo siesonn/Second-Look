@@ -7,7 +7,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 const pretty = (u) => { const x = new URL(u); return x.hostname.replace(/^www\./, '') + (x.pathname === '/' ? '' : decodeURI(x.pathname).replace(/\/$/, '')); };
-const RULES = 2; // raise this when a change to the checks or the scoring would move people's scores, so old and new ones aren't compared
+const RULES = 3; // raise this when a change to the checks or the scoring would move people's scores, so old and new ones aren't compared
 const MAX_PAGES = 20, CLOSELY = 3, LISTED = 200, SITEMAPS = 12, START_FIXES = 5;
 const number = (n) => n.toLocaleString('en');
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
