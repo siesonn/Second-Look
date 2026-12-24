@@ -13,7 +13,7 @@ const number = (n) => n.toLocaleString('en');
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 
 let voice = VOICES[store.get('sl-voice')] ? store.get('sl-voice') : 'pro';
-let home = '', found = [], total = 0, more = false, report = null, picks = new Set(), liked = new Set(), judge = new Set(['message', 'hierarchy', 'sizes', 'logo', 'path']);
+let home = '', found = [], total = 0, more = false, report = null, picks = new Set(), liked = new Set(), judge = new Set(['message', 'hierarchy', 'sizes', 'logo', 'path', 'everyone']);
 const got = new Map(), copies = new Map();
 
 // ---- talking to our own small server ----
