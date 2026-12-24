@@ -36,6 +36,16 @@ export function overlaps(doc, win, screen, { texts, shown, rgba, clean, scripted
   const ink = (r) => ({ left: r.left, right: r.right, top: r.top + r.height * 0.22 + y0, bottom: r.bottom - r.height * 0.22 + y0 });
   /** The same line with its tall and hanging letters (as in b and g). Two lines are compared with this one, so half-covered words count. */
   const full = (q) => { const more = (q.bottom - q.top) * 0.18; return { ...q, top: q.top - more, bottom: q.bottom + more }; };
+  /** Where the tops and bottoms of a word's own letters are. "menu" is far shorter than "Bagel", though both take the same line. Null if the browser can't say. */
+  const pen = doc.createElement('canvas').getContext('2d'), fonts = new Map();
+  const letters = (el, word, r) => {
+    if (!pen) return null;
+    if (!fonts.has(el)) { const c = css(el); fonts.set(el, { font: `${c.fontStyle} ${c.fontVariantCaps === 'small-caps' ? 'small-caps ' : ''}${c.fontWeight} ${c.fontSize} ${c.fontFamily}`, change: c.textTransform }); }
+    const { font, change } = fonts.get(el); pen.font = '1px serif'; pen.font = font; if (pen.font === '1px serif') return null;
+    const m = pen.measureText(change === 'uppercase' ? word.toUpperCase() : change === 'lowercase' ? word.toLowerCase() : change === 'capitalize' ? word[0].toUpperCase() + word.slice(1) : word), tall = m.fontBoundingBoxAscent + m.fontBoundingBoxDescent, grow = r.height / tall;
+    if (!(tall > 0) || !(m.actualBoundingBoxAscent + m.actualBoundingBoxDescent > 0) || grow < 0.5 || grow > 2) return null;
+    const line = r.top + m.fontBoundingBoxAscent * grow + y0; return { top: line - m.actualBoundingBoxAscent * grow, bottom: line + m.actualBoundingBoxDescent * grow };
+  };
   const lines = [], marks = [];
   for (const el of texts) {
     const at = place(el); if (!at || !shown(el)) continue;
@@ -57,10 +67,10 @@ export function overlaps(doc, win, screen, { texts, shown, rgba, clean, scripted
   const each = new Map(), wordsOf = (l) => {
     if (!l.n) return [l]; if (each.has(l.n)) return each.get(l.n);
     win.scrollTo(0, 0); at = 0;
-    const out = [...l.n.data.matchAll(/[^\s\u00a0]+/g)].slice(0, 400).flatMap((m) => { range.setStart(l.n, m.index); range.setEnd(l.n, m.index + m[0].length); return [...range.getClientRects()].map(ink); });
+    const out = [...l.n.data.matchAll(/[^\s\u00a0]+/g)].slice(0, 400).flatMap((m) => { range.setStart(l.n, m.index); range.setEnd(l.n, m.index + m[0].length); return [...range.getClientRects()].map((r) => ({ ...ink(r), real: letters(l.el, m[0], r) })); });
     each.set(l.n, out); return out;
   };
-  const touch = (a, b, text) => { const [m, n] = [a, b].map((l) => (text ? wordsOf(l).map(full) : wordsOf(l))); return m.some((p) => n.some((q) => Math.min(p.right, q.right) - Math.max(p.left, q.left) > 4 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 2)); };
+  const touch = (a, b, text) => { const [m, n] = [a, b].map((l) => (text ? wordsOf(l).map((q) => ({ ...q, ...(q.real || full(q)) })) : wordsOf(l))); return m.some((p) => n.some((q) => Math.min(p.right, q.right) - Math.max(p.left, q.left) > 4 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 2)); };
   const solid = (el) => { const c = css(el); return el.matches('video,iframe,img[src*=".jpg" i],img[src*=".jpeg" i],[data-sl-embed]') || rgba(c.backgroundColor)[3] > 0.9; };
   const related = (a, b) => a === b || a.contains(b) || b.contains(a);
   /** Some builders color part of a paragraph by laying the same words over it again. */
