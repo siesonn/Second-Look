@@ -228,3 +228,6 @@ textarea{width:100%;font:15px/1.55 ui-monospace,Menlo,Consolas,monospace;padding
 .first .in-it{display:none}.first .item{padding:15px 0}.first summary{padding:6px 0}.again{margin:24px 0 0}.doors~.wrap:has(+.promptband){padding-bottom:44px}
 @media(max-width:520px){.scorecard .dial{width:128px;height:128px}.scorecard .dial>div{width:104px;height:104px}}
 .start #sum{max-width:none;text-wrap:pretty}
+
+/* On phones the zone name in the score ring is 15px, like the smallest text elsewhere, and the ring grows a little to fit it. */
+@media(max-width:520px){#dial-z{font-size:15px}.scorecard .dial{width:136px;height:136px}.scorecard .dial>div{width:116px;height:116px}}
