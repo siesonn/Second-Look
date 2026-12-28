@@ -16,7 +16,7 @@
   <section id="start" aria-labelledby="h-start">
     <div class="hero"><div id="last" class="wrap last" hidden><p><span></span> <button type="button" id="last-open">Open it<span class="sr">: your last report</span></button></p></div><div class="wrap hero-in">
       <div><h1 id="h-start" class="chart"><span>See your</span> <span>site the way</span> <span>a first-time visitor sees it,</span> <span>then get the prompt to fix it</span></h1>
-      <p class="lead"><b>Made for people building their own website.</b> Enter yours, and we check it in <b id="n-areas"></b> areas, give it a health score out of 100, and explain what to improve and why. It’s free, with no sign-up.</p><div id="huddle" class="huddle" aria-hidden="true"></div></div>
+      <p class="lead"><b>Made for people building their own website.</b> Enter yours, and we check it in <b id="n-areas"></b> areas, give it a health score out of 100, and explain what to improve and why. It’s free, with no sign-up.</p><p class="lead tohow"><a href="#how">See how it works</a></p><div id="huddle" class="huddle" aria-hidden="true"></div></div>
       <form id="ask" class="card" novalidate>
         <label for="url" class="big">Your website’s home page</label>
         <p id="url-help" class="help">For example, yoursite.com. You’ll choose which pages to check next.</p>
@@ -28,6 +28,19 @@
         <div class="example"><p>Here’s an example of how your feedback will sound, based on the style you picked above.</p><blockquote id="sample" aria-live="polite"></blockquote></div>
       </form>
     </div></div>
+    <section id="how" class="wrap howto" aria-labelledby="h-how"><h2 id="h-how" tabindex="-1">How it works</h2>
+      <ol class="steps">
+        <li><h3>Enter your website</h3><p>Type in your home page address. We find your other pages.</p></li>
+        <li><h3>Pick your feedback style</h3><p>Pro, blunt, encouraging, or explained like you’re 5. The findings stay the same.</p></li>
+        <li><h3>Choose your pages</h3><p>Up to 3 for the most accurate check, or up to 20 for a quick overview. We look at each one at laptop and phone size.</p></li>
+        <li><h3>See your score and top 3 fixes</h3><p>You get a score out of 100 and what to fix first. The full list is there when you want it.</p></li>
+      </ol>
+      <h3 class="ways-head">Then fix it, whichever way you built it</h3>
+      <div class="ways">
+        <div class="way ai"><h4>If you built it with AI</h4><p class="gets">You get one prompt with your fixes in it.</p><ol><li>Tick the fixes you want.</li><li>Copy your prompt.</li><li>Paste it into the AI you built with, such as Claude, Gemini or ChatGPT.</li></ol></div>
+        <div class="way self"><h4>If you didn’t use AI</h4><p class="gets">You get the details to fix each one yourself.</p><ol><li>Open a fix to see why it matters and how to fix it.</li><li>Press “Show me”, where there is one, to see the spot on your page.</li><li>Change it in your website builder, or send the details to whoever looks after your site.</li></ol></div>
+      </div>
+      <p class="after">Once your changes are online, check again to see if your score went up.</p></section>
     <div class="wrap crewhead"><h2>Meet the team</h2><p>What we check, and who does it.</p></div>
     <ul id="crew" class="wrap crew"></ul>
     <div class="about"><div class="wrap">
@@ -40,15 +53,10 @@
           <div class="s-prompt"><b>Your prompt</b><p>I’m improving my website. A UX check found the problems below. Please fix them.</p><p>1. Some text is too faint…</p></div></div></div>
         <p class="help">This is an example from a made-up website.</p></div>
       <div class="explain">
-        <div><h2>How it works</h2><ol>
-          <li><b>You choose the pages.</b> We find them from your home page. Check 3 at a time for the most accurate results, or up to 20 for a quick overview, then carry on with the next set.</li>
-          <li><b>The team checks each one</b> at laptop size and at phone size.</li>
-          <li><b>You get a health score</b>, with the reason behind every suggestion.</li>
-          <li><b>You tick what to fix.</b> Copy one prompt into Claude, Gemini or ChatGPT, and it does the fixing with you.</li></ol></div>
-        <div><h2>What the score means</h2>
+        <h2>What the score means</h2><div class="explain-in"><div>
           <ul class="zones"><li class="danger"><b>0 to 49</b> <span>Danger zone</span></li><li class="watch"><b>50 to 79</b> <span>Needs care</span></li><li class="healthy"><b>80 to 100</b> <span>Healthy</span></li></ul>
-          <p>Every area starts at 100 and loses points for each problem. Problems that stop people using your site cost the most.</p>
-          <details><summary>See how points work</summary><ul class="costs"><li><b>Critical</b> costs up to 30 points.</li><li><b>Nice to have</b> costs up to 12 points.</li><li><b>Your call</b> costs nothing. Take it or leave it.</li><li><b>Ziggy’s ideas</b> cost nothing, even if you skip them all.</li></ul>
+          <p>Every area starts at 100 and loses points for each problem. Problems that stop people using your site cost the most.</p></div>
+          <div><details><summary>See how points work</summary><ul class="costs"><li><b>Critical</b> costs up to 30 points.</li><li><b>Nice to have</b> costs up to 12 points.</li><li><b>Your call</b> costs nothing. Take it or leave it.</li><li><b>Ziggy’s ideas</b> cost nothing, even if you skip them all.</li></ul>
           <ul class="costs dots"><li>A problem costs more when it’s severe or in many places, and only a little when it’s a near miss.</li><li>Your overall score is the average of your areas. Each critical problem after the first takes off up to 8 more.</li><li>An area with a critical problem can’t be Healthy, unless it’s a near miss.</li><li>Areas we couldn’t check are left out.</li></ul></details>
           <p>A high score means we found little to fix. It can’t tell you whether real people enjoy your site.</p></div>
       </div>
