@@ -1,6 +1,6 @@
 // Ideas for a livelier site, brought by the seventh character. They are always "Nice to have" and never touch the score.
 // `lacks` decides from what was measured whether to offer an idea; `seen` says what we saw; `has` names it when it's already there.
-export const GUIDE = { name: 'Ziggy', title: 'Make it more dynamic', job: 'looks at the shadows, hover effects and movement you already have, then suggests ways to make your site feel livelier. The ideas are optional, so skipping them won’t lower your score. Movement you already have can lower it if it gets in people’s way, like flashing or animation that can’t be paused. <b>Iris</b> checks for that and counts it under Accessibility.' };
+export const GUIDE = { name: 'Ziggy', title: 'Make it more dynamic', job: 'looks at the shadows, hover effects and movement you already have, then suggests ways to make your site feel livelier. The ideas are optional, so skipping them won’t lower your score.' };
 const share = (n, of) => (n ? `${n} of the ${of}` : `none of the ${of}`);
 export const IDEAS = {
   hover: {

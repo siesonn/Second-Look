@@ -255,3 +255,5 @@ textarea{width:100%;font:15px/1.55 ui-monospace,Menlo,Consolas,monospace;padding
 #report:not(.hand) .by-hand,#report.hand .by-ai{display:none}.how div.by-ai,.how div.by-hand{display:grid;gap:14px}
 .band .inline+.inline{margin-top:14px}.promptband .inline{margin-top:20px}.promptband .voices.small span{background:transparent;color:#fff;border-color:#fff}.promptband .voices.small input:checked+span{background:var(--lilac);border-color:var(--lilac);color:var(--ink)}.promptband .voices.small input:focus-visible+span{outline-color:#fff}
 #report.hand .spots code{display:none}
+/* Front page extras wait behind doors, so the page stays short. */
+.more-doors{padding:8px 0 0}.more-doors .get,.more-doors .explain{margin-top:8px}.more-doors .lists{margin-top:8px}
