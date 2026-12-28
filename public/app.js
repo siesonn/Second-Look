@@ -658,7 +658,7 @@ $('s-why').textContent = CHECKS.contrast.coach;
 $('sample-report').setAttribute('aria-label', `Example report. Overall score 79 out of 100, needs care. ${areas.map(([k, a]) => `${a.name} ${SAMPLE[k]}`).join(', ')}. Below the scores are one suggested fix, for text that’s too faint, and the start of the prompt.`);
 $('guide-job').innerHTML = `<b>${GUIDE.name}</b> ${GUIDE.job}`;
 $('n-checks').textContent = Object.keys(CHECKS).length;
-$('full').querySelector('summary').textContent = `See all ${Object.keys(CHECKS).length} things we look for`;
+$('full').querySelector('h2').textContent = `See all ${Object.keys(CHECKS).length} things we look for`;
 $('lists').innerHTML = areas.map(([k, a]) => `<section class="c-${k}"><header>${portrait(k)}<h3>${a.name}</h3></header><ul>${a.checks.map((id) => `<li>${CHECKS[id].title}</li>`).join('')}</ul></section>`).join('')
   + `<section class="c-ideas"><header>${portrait('ideas')}<h3>${GUIDE.title}</h3></header><p>Optional ideas. Skipping them won’t lower your score:</p><ul>${Object.values(IDEAS).map((c) => `<li>${c.title}</li>`).join('')}</ul></section>`;
 voices(); sample(); $('url').value = store.get('sl-url') || '';

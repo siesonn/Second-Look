@@ -48,20 +48,19 @@
     <ul id="crew" class="wrap crew"></ul>
     <div class="about"><div class="wrap">
       <div class="guide c-ideas"><div data-guide></div><div><h3>Make it more dynamic</h3><p id="guide-job"></p></div></div>
-      <p class="more">We’re still adding to the list.</p>
-      <details id="full"><summary></summary><div id="lists" class="lists"></div></details>
-      <div class="get"><h2>What you get</h2><p>A score for each area, the fixes that matter most, and a prompt to paste into your AI, or a to-do list if you’re not using one.</p>
-        <div class="sample" role="img" id="sample-report"><div class="s-top"><div class="dial watch" style="--n:79;--t:79"><div><strong>79</strong><span>Needs care</span></div></div><ul id="s-areas"></ul></div>
+      <div class="doors more-doors">
+        <details class="door" id="d-example"><summary><h2>See an example report</h2><p>A score for each area, the fixes that matter most, and a prompt or to-do list.</p></summary>
+          <div class="get"><div class="sample" role="img" id="sample-report"><div class="s-top"><div class="dial watch" style="--n:79;--t:79"><div><strong>79</strong><span>Needs care</span></div></div><ul id="s-areas"></ul></div>
           <div class="s-low"><div class="s-fix"><span class="s-tick"></span><div><b>Some text is too faint against its background</b><p id="s-why"></p></div></div>
-          <div class="s-prompt"><b>Your prompt</b><p>I’m improving my website. A UX check found the problems below. Please fix them.</p><p>1. Some text is too faint…</p></div></div></div>
-        <p class="help">This is an example from a made-up website.</p></div>
-      <div class="explain">
-        <h2>What the score means</h2><div class="explain-in"><div>
+          <div class="s-prompt"><b>Your prompt</b><p>I’m improving my website. A UX check found the problems below. Please fix them.</p><p>1. Some text is too faint…</p></div></div></div><p class="help">This is an example from a made-up website.</p></div></details>
+        <details class="door" id="d-score"><summary><h2>What the score means</h2><p>From danger zone to healthy, and how points work.</p></summary>
+          <div class="explain"><div class="explain-in"><div>
           <ul class="zones"><li class="danger"><b>0 to 49</b> <span>Danger zone</span></li><li class="watch"><b>50 to 79</b> <span>Needs care</span></li><li class="healthy"><b>80 to 100</b> <span>Healthy</span></li></ul>
           <p>Every area starts at 100 and loses points for each problem. Problems that stop people using your site cost the most.</p></div>
           <div><details><summary>See how points work</summary><ul class="costs"><li><b>Critical</b> costs up to 30 points.</li><li><b>Nice to have</b> costs up to 12 points.</li><li><b>Your call</b> costs nothing. Take it or leave it.</li><li><b>Ziggy’s ideas</b> cost nothing, even if you skip them all.</li></ul>
           <ul class="costs dots"><li>A problem costs more when it’s severe or in many places, and only a little when it’s a near miss.</li><li>Your overall score is the average of your areas. Each critical problem after the first takes off up to 8 more.</li><li>An area with a critical problem can’t be Healthy, unless it’s a near miss.</li><li>Areas we couldn’t check are left out.</li></ul></details>
-          <p>A high score means we found little to fix. It can’t tell you whether real people enjoy your site.</p></div>
+          <p>A high score means we found little to fix. It can’t tell you whether real people enjoy your site.</p></div></div></div></details>
+        <details class="door" id="full"><summary><h2></h2><p>We’re still adding to the list.</p></summary><div id="lists" class="lists"></div></details>
       </div>
     </div></div>
   </section>
