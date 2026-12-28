@@ -103,6 +103,9 @@ export function phoneWidth(setting) {
 }
 
 /** Builds a safe, script-free copy of the page. `css` maps stylesheet address to its text (or null if it failed). */
+/** Many sites have a dark version for people whose device is set to dark. Measure the light one for everyone, so the same page always gets the same result. */
+const lightOnly = (t) => t.replace(/\(\s*prefers-color-scheme\s*:\s*dark\s*\)/gi, '(max-width:0px)').replace(/\(\s*prefers-color-scheme\s*:\s*(light|no-preference)\s*\)/gi, '(min-width:0px)').replace(/(color-scheme\s*:\s*)(?:light\s+dark|dark\s+light)/gi, '$1light');
+const DARK = /prefers-color-scheme\s*:\s*dark/i;
 export function buildCopy(html, pageUrl, css) {
   const doc = parse(html), abs = resolver(doc, pageUrl);
   const facts = {
@@ -148,7 +151,10 @@ export function buildCopy(html, pageUrl, css) {
     s.textContent = fixCssUrls(text, href);
     l.replaceWith(s);
   });
-  doc.querySelectorAll('style').forEach((x) => { x.textContent = actFocus(x.textContent); });
+  facts.dark = [...doc.querySelectorAll('style')].some((x) => DARK.test(x.textContent) || DARK.test(x.media));
+  doc.querySelectorAll('style').forEach((x) => { x.textContent = lightOnly(actFocus(x.textContent)); if (x.media) x.media = lightOnly(x.media); });
+  doc.querySelectorAll('source[media]').forEach((x) => { x.media = lightOnly(x.media); });
+  doc.querySelectorAll('meta[name="color-scheme" i]').forEach((x) => { if (/light/i.test(x.content)) x.content = 'light'; });
   const ring = doc.createElement('style'); ring.textContent = '@layer sl-browser{.sl-focus{outline:auto 1px}}'; doc.head.prepend(ring); // the browser's own outline: weakest rule, so any site rule beats it
   doc.querySelectorAll('base').forEach((b) => b.remove());
   const b = doc.createElement('base'); b.href = abs('') || pageUrl; doc.head.prepend(b);
@@ -651,6 +657,7 @@ export async function measure(frame, page) {
         if (typeof bg === 'string') { count.unsure++; continue; }
         const fg = over(fgc, bg), q = ratio(fg, bg);
         if (q >= need - 0.005) { count.measured++; continue; }
+        if (!(view === 'phone' && page.phone ? page.phone.finished : page.finished) && page.scripted && unstyled(el, cs)) { count.unsure++; continue; } // its real color may come with a script we didn't run
         if (q < 1.2) { // practically invisible. It may be hidden on purpose, so it's named in the report but never scored.
           const words = clean(el.textContent);
           if (near || !(view === 'phone' ? sure : settled) || el.closest('[aria-hidden=true]') || !/\p{L}{3}/u.test(words) || (fgc[3] < 0.3 && px >= 48)) { count.unsure++; continue; } // decoration, or we may have misread it
@@ -683,6 +690,8 @@ export async function measure(frame, page) {
     if (!looked) state.contrast ??= 'na'; else if (count.measured / looked < 0.5) delete state.contrast; // mostly unreadable to us, so not checked
     if (count.unsure >= unsure.overImage) Object.assign(unsure, { overImage: count.unsure }); unsure.measured = Math.max(unsure.measured, count.measured);
   }
+  /** Is this text still in the browser's own color, so the site hasn't given it one? */
+  function unstyled(el, cs) { const c = rgba(cs.color); return el.closest('a') ? /^0,0,238,|^85,26,139,/.test(c + ',') : c[0] + c[1] + c[2] === 0; }
   function ancestors(el) { const a = []; for (let p = el; p; p = p.parentElement) a.push(p); return a; }
   // Color painted by a wide shadow or a ::before/::after layer can't be read from the element itself.
   function painted(s, c) {
@@ -708,7 +717,7 @@ export async function measure(frame, page) {
     }
     return layers.reduceRight((under, top) => over(top, under), [255, 255, 255, 1]);
   }
-  return { info, jumps, spots, settled: !!page.finished, exact: settled && sure, url: page.url, title, hits, state, menu, links, linkEls, contact, fonts, h1Font, shapes, trusted, unsure, lively, embeds: page.facts.embeds };
+  return { info, jumps, spots, settled: !!page.finished, exact: settled && sure, url: page.url, title, hits, state, menu, links, linkEls, contact, fonts, h1Font, shapes, trusted, unsure, lively, embeds: page.facts.embeds, dark: page.facts.dark };
 }
 
 async function size(frame, s) {

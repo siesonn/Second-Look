@@ -7,8 +7,8 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 const pretty = (u) => { const x = new URL(u); return x.hostname.replace(/^www\./, '') + (x.pathname === '/' ? '' : decodeURI(x.pathname).replace(/\/$/, '')); };
-const RULES = 3; // raise this when a change to the checks or the scoring would move people's scores, so old and new ones aren't compared
-const MAX_PAGES = 20, CLOSELY = 3, LISTED = 200, SITEMAPS = 12, START_FIXES = 5;
+const RULES = 4; // raise this when a change to the checks or the scoring would move people's scores, so old and new ones aren't compared
+const MAX_PAGES = 20, CLOSELY = 3, LISTED = 200, SITEMAPS = 12, MANY = 5, TOP = 3;
 const number = (n) => n.toLocaleString('en');
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 
@@ -161,14 +161,14 @@ function resume(was) {
 const PLACES = '#report .item, #report h2, #areas li';
 function keepPlace() {
   if (!report?.id || $('report').hidden) return;
-  const all = [...document.querySelectorAll(PLACES)], i = all.findLastIndex((x) => x.getClientRects().length && x.getBoundingClientRect().top <= 1), open = [...document.querySelectorAll('#groups details[open]')].map((d) => d.dataset.id);
+  const all = [...document.querySelectorAll(PLACES)], i = all.findLastIndex((x) => x.getClientRects().length && x.getBoundingClientRect().top <= 1), open = [...document.querySelectorAll('#report details[open]')].map((d) => d.id || d.dataset.id);
   try { sessionStorage.setItem('sl-place', JSON.stringify({ at: report.id, i, by: i < 0 ? scrollY : all[i].getBoundingClientRect().top, open })); } catch {}
 }
 addEventListener('pagehide', keepPlace); document.addEventListener('visibilitychange', () => document.hidden && keepPlace());
 /** After a refresh, goes back to that part. The lettering can arrive late and move things, so it settles once more unless the person has scrolled. */
 function returnTo(at) {
   let p; try { p = JSON.parse(sessionStorage.getItem('sl-place')); } catch {} if (p?.at !== at) return;
-  (p.open || []).forEach((id) => { const d = document.querySelector(`#groups details[data-id="${id}"]`); if (d) d.open = true; });
+  (p.open || []).forEach((id) => { const d = $(id) || document.querySelector(`#report details[data-id="${id}"]`); if (d) d.open = true; });
   let last; const go = () => { const x = document.querySelectorAll(PLACES)[p.i]; scrollTo({ top: x ? x.getBoundingClientRect().top + scrollY - p.by : p.i < 0 ? p.by : 0, behavior: 'instant' }); last = scrollY; };
   requestAnimationFrame(() => { go(); document.fonts?.ready.then(() => Math.abs(scrollY - last) < 2 && go()); });
 }
@@ -322,7 +322,7 @@ async function check(fromReport) {
         // Look for text that stays hidden without scripts, on the page as it arrives.
         let hidden; if (!p.built) { await E.fill(frame, p.raw ? (await copyOf({ ...p, html: p.raw })).html : copy.html); if (!copy.facts.missingCss) hidden = E.unseen(frame); }
         if (p.raw || p.built) await E.fill(frame, copy.html);
-        pages.push(Object.assign(await E.measure(frame, { url, isHome: E.sameKey(url, home), facts: copy.facts, finished: !!p.finished, redraws: !!p.built || E.redraws(p.html), phone: small && { html: small.html, finished: p.phone.finished }, hidden }), { isHome: E.sameKey(url, home) }));
+        pages.push(Object.assign(await E.measure(frame, { url, isHome: E.sameKey(url, home), facts: copy.facts, finished: !!p.finished, scripted: E.hasScripts(p.html), redraws: !!p.built || E.redraws(p.html), phone: small && { html: small.html, finished: p.phone.finished }, hidden }), { isHome: E.sameKey(url, home) }));
         fresh.set(url, copy.html); if (small) fresh.set('phone ' + url, small.html); marks.set(f, 'Checked');
       }
     } catch (x) { console.warn(f.url, x); skipped.push({ url: f.url, why: reason(x.message) }); }
@@ -353,21 +353,26 @@ async function check(fromReport) {
   const { findings, good, checks, ideas, jumps } = E.combine(pages, home, { dead, unsure, tested, untested: links.length - tested });
   report = {
     id, rules: RULES, home, asked: list.map((f) => f.url), findings, good, checks, ideas, skipped, total: Math.max(total, found.length), more, pages: pages.map((p) => ({ url: p.url, title: p.title })),
-    limits: { overImage: pages.reduce((n, p) => n + p.unsure.overImage, 0), untrusted: pages.filter((p) => !p.trusted).map((p) => p.url), embeds: pages.reduce((n, p) => n + p.embeds, 0), untested: links.length - tested, unsureLinks: [...unsure].filter(([u]) => !skipped.some((x) => E.sameKey(x.url, u))), unfinished, cut: pages.filter((p) => p.unsure.cut.length).map((p) => p.url), faint: [...new Map(pages.flatMap((p) => p.unsure.faint.map((f) => [f.text, { ...f, page: p.url }])).reverse()).values()].reverse(), focus: pages.filter((p) => p.unsure.focus).map((p) => p.url), jumps, clicks: pages.filter((p) => p.unsure.clicks).map((p) => p.url), sizes: pages.filter((p) => p.trusted && !p.exact).map((p) => p.url), overlap: pages.filter((p) => p.unsure.overlap).map((p) => p.url), motion: pages.filter((p) => p.unsure.motion).map((p) => p.url) },
+    limits: { dark: pages.some((p) => p.dark), overImage: pages.reduce((n, p) => n + p.unsure.overImage, 0), untrusted: pages.filter((p) => !p.trusted).map((p) => p.url), embeds: pages.reduce((n, p) => n + p.embeds, 0), untested: links.length - tested, unsureLinks: [...unsure].filter(([u]) => !skipped.some((x) => E.sameKey(x.url, u))), unfinished, cut: pages.filter((p) => p.unsure.cut.length).map((p) => p.url), faint: [...new Map(pages.flatMap((p) => p.unsure.faint.map((f) => [f.text, { ...f, page: p.url }])).reverse()).values()].reverse(), focus: pages.filter((p) => p.unsure.focus).map((p) => p.url), jumps, clicks: pages.filter((p) => p.unsure.clicks).map((p) => p.url), sizes: pages.filter((p) => p.trusted && !p.exact).map((p) => p.url), overlap: pages.filter((p) => p.unsure.overlap).map((p) => p.url), motion: pages.filter((p) => p.unsure.motion).map((p) => p.url) },
   };
   report.before = compare(earlier, report);
   draw(); savePages(); saveReport();
 }
 
 // ---- 4. report ----
+/** The few fixes that open the report: critical ones first, then whatever costs the most. "Your call" items are never among them. */
+function topFixes() {
+  const rank = (f) => (CHECKS[f.id].pri === 'critical' ? 1 : 0) + f.sev / 2, best = report.findings.filter((f) => CHECKS[f.id].pri !== 'call').sort((a, b) => rank(b) - rank(a)).slice(0, TOP);
+  return report.findings.filter((f) => best.includes(f)); // in the same order as the prompt
+}
 function draw(chosen, ideas) {
-  const { findings, pages, skipped } = report; picks = chosen || new Set(findings.filter((f) => CHECKS[f.id].pri === 'critical').slice(0, START_FIXES).map((f) => f.id));
+  const { findings, pages, skipped } = report; picks = chosen || new Set(topFixes().map((f) => f.id));
   const w = saved('sl-whom'); if (w?.home === report.home) $('whom').value = w.text; else if (whomHome !== report.home) $('whom').value = ''; whomHome = report.home;
   liked = ideas || new Set(); drawIdeas(); show('report');
-  const by = (p) => findings.filter((f) => CHECKS[f.id].pri === p), c = by('critical').length;
-  $('h-report').textContent = !pages.length ? 'We couldn’t check this site' : c ? `${plural(c, 'thing')} to fix first` : findings.length ? 'Nothing critical found' : scores(findings, pages.length, undefined, report.checks).all === null ? 'We could only check part of this site' : report.limits.faint?.length ? `${plural(report.limits.faint.length, 'thing')} to look at yourself` : `No problems found on ${pages.length === 1 ? 'this page' : `these ${pages.length} pages`}, in what we could measure`;
+  const top = topFixes(), rest = findings.filter((f) => !top.includes(f)), by = (p) => rest.filter((f) => CHECKS[f.id].pri === p), few = top.length === 1 ? 'this fix' : `these ${top.length} fixes`;
+  $('h-report').textContent = !pages.length ? 'We couldn’t check this site' : top.length ? `Start with ${few}` : findings.length ? 'Nothing you have to fix' : scores(findings, pages.length, undefined, report.checks).all === null ? 'We could only check part of this site' : report.limits.faint?.length ? `${plural(report.limits.faint.length, 'thing')} to look at yourself` : `No problems found on ${pages.length === 1 ? 'this page' : `these ${pages.length} pages`}, in what we could measure`;
   const whys = pages.length ? [] : [...new Set(skipped.map((s) => s.why.replace(/ Nothing on it was judged\.$/, '')))], none = skipped.length === 1 ? 'We couldn’t read the page you picked, so nothing was checked.' : `We couldn’t read any of the ${skipped.length} pages you picked, so nothing was checked.`; // when nothing could be read, say why right away
-  $('sum').textContent = !pages.length ? `${none}${whys.length === 1 ? ' ' + whys[0] : ''}` : `We checked ${plural(pages.length, 'page')} on ${pretty(report.home)} as a laptop and as a phone.${skipped.length ? ` ${plural(skipped.length, 'page')} couldn’t be checked.` : ''}${findings.length ? ' Tick the suggestions you want, and your prompt builds itself at the bottom.' + (c > START_FIXES ? ` We’ve ticked the first ${START_FIXES}, because a few fixes at a time are easier to check.` : '') : ''}`;
+  $('sum').textContent = !pages.length ? `${none}${whys.length === 1 ? ' ' + whys[0] : ''}` : `We checked ${plural(pages.length, 'page')} on ${pretty(report.home)} as a laptop and as a phone.${skipped.length ? ` ${plural(skipped.length, 'page')} couldn’t be checked.` : ''}${top.length ? ` ${top.length === 1 ? 'This one matters' : 'These matter'} most, and ${top.length === 1 ? 'it’s' : 'they’re'} ticked for your prompt.${rest.length ? ' The rest is below for when you’re ready.' : ''}` : ''}`;
   $('whys').hidden = whys.length < 2; $('whys').innerHTML = whys.map((w) => `<li><b>${esc(skipped.filter((s) => s.why.startsWith(w)).slice(0, 3).map((s) => pretty(s.url)).join(', '))}</b>: ${esc(w)}</li>`).join('');
   const wide = (report.asked || pages).length > CLOSELY, rough = report.limits.unfinished > 0; // `rough`: some pages were read without their scripts
   $('kind').innerHTML = !report.id || !pages.length ? '' : !rough ? '<b>Full check.</b> We read every page completely, so this is as accurate as Second Look gets.'
@@ -375,7 +380,12 @@ function draw(chosen, ideas) {
       : `<b>Partly a full check.</b> We couldn’t read ${report.limits.unfinished === pages.length ? 'these pages' : plural(report.limits.unfinished, 'page')} completely this time, so some things may be missing. Try again later for a fuller result.`;
   $('closer').hidden = !(report.id && rough && wide && found.length); $('closer').textContent = `Check the first ${CLOSELY} more closely`;
   strengths();
-  $('tally').hidden = !pages.length; $('tally').innerHTML = Object.entries(PRIORITIES).map(([k, p]) => { const n = by(k).length; return `<li>${n ? `<a href="#g-${k}">` : '<a>'}<b>${n}</b> ${p.name}</a></li>`; }).join('');
+  $('first').hidden = !top.length; $('first').innerHTML = top.map(item).join('');
+  $('opening').classList.toggle('alone', !top.length); $('scorecard').hidden = !pages.length;
+  document.querySelectorAll('.door').forEach((d) => (d.open = d.id === 'd-areas' && !top.length)); // with nothing to fix, the good news is in there
+  const n = (k) => by(k).length, ideaCount = report.ideas?.offer.length || 0;
+  $('d-rest').hidden = !rest.length; $('rest-n').textContent = [n('critical') && `${n('critical')} critical`, n('nice') && `${n('nice')} nice to have`, n('call') && `${n('call')} that ${n('call') === 1 ? 'is' : 'are'} your call`].filter(Boolean).join(', ') + '. Come back to these when you’re ready.';
+  $('dyn-n').textContent = ideaCount ? `${plural(ideaCount, 'optional idea')} from Ziggy.` : 'You already have everything on our list.';
   const left = found.length ? unchecked().length : 0;
   $('again').hidden = found.length < 2 && !report.id; $('choose').hidden = $('or-back').hidden = found.length < 2; $('then').hidden = !report.id; // a sample report has no id and can't be run again
   const asked = (report.asked || [...pages, ...skipped]).length; document.querySelectorAll('[data-recheck]').forEach((b) => { b.hidden = !report.id; b.textContent = `Check ${asked === 1 ? 'this page' : 'these pages'} again`; });
@@ -384,8 +394,7 @@ function draw(chosen, ideas) {
   $('covered').textContent = scores(findings, pages.length || 1, undefined, report.checks).all === null ? 'There’s no overall score this time. What we did check is scored below.' : of > pages.length ? `This score covers ${pages.length} of ${report.more ? 'more than ' : 'the '}${number(of)} pages we found.` : pages.length === 1 ? 'This score covers the only page we found.' : `This score covers all ${pages.length} pages we found.`;
   const old = report.before, score = scores(findings, pages.length || 1, undefined, report.checks).all, named = (l) => l.slice(0, 3).map((id) => `“${CHECKS[id].title}”`).join(', ') + (l.length > 3 ? ` and ${l.length - 3} more` : '');
   $('since').hidden = !old; $('since').innerHTML = old ? `<b>${score === old.score ? `Still ${score}, the same as your last check.` : `${score > old.score ? 'Up' : 'Down'} from ${old.score} to ${score} since your last check.`}</b>${old.fixed.length ? ` Fixed: ${esc(named(old.fixed))}.` : ''}${old.fresh.length ? ` New: ${esc(named(old.fresh))}.` : ''}` : '';
-  document.querySelectorAll('.fold').forEach((d) => (d.open = innerWidth > 520)); // folded on phones, to keep the report short
-  $('tracker').hidden = !pages.length;
+  $('d-areas').hidden = !pages.length;
   $('areas').innerHTML = Object.entries(AREAS).map(([k, a]) => `<li id="a-${k}"><div class="who"><div><h3>${a.name}</h3><p>${a.about}</p></div>${portrait(k)}</div><div class="read"><b></b> <span></span></div><div class="meter"><i></i><em></em></div><small></small></li>`).join('') + '<li class="next" id="a-next"><h3></h3><p></p><a></a></li>';
   $('groups').innerHTML = Object.entries(PRIORITIES).map(([k, p]) => by(k).length ? `<section class="group ${k}" id="g-${k}"><header><div><h2>${p.name}</h2><p>${p.blurb}</p></div><button type="button" class="quiet" data-group="${k}"></button></header>${by(k).map(item).join('')}</section>` : '').join('');
   $('good').innerHTML = report.good.map((g) => `<li>${esc(g)}</li>`).join('') || '<li>Nothing to list yet.</li>'; $('n-good').textContent = `(${report.good.length})`;
@@ -409,6 +418,7 @@ function draw(chosen, ideas) {
     report.checks?.contrast?.state === 'none' && !L.untrusted.length && 'Text contrast, because most of the text sits on pictures or layered backgrounds.',
     pages.length === 1 && 'Whether your pages match each other. That takes two or more pages.',
     L.overImage && `Contrast of text over pictures, gradients or layered backgrounds. ${report.findings.some((f) => f.id === 'onPhoto') ? 'The spots on photos and videos are listed under “Text sits on a photo or video”.' : 'Check it by eye.'}`,
+    L.dark && 'Your site’s dark version, which people see when their device is set to dark. We checked the light one. Switch your device to dark mode and look through it yourself.',
     L.embeds && `What’s inside ${plural(L.embeds, 'embedded item')}, such as videos, maps or forms from other services.`,
     L.untested > 0 && `${plural(L.untested, 'link')} on your site ${L.untested === 1 ? 'wasn’t' : 'weren’t'} tested.`,
     'Anything that appears only after a click, such as pop-ups, menus and form errors.',
@@ -425,13 +435,13 @@ function item(f) {
   const c = CHECKS[f.id], n = f.hits.filter((h) => h.snippet).length;
   const where = report.pages.length > 1 ? (f.pages.length === report.pages.length ? 'On every page checked' : f.pages.length === 1 ? `On ${pretty(f.pages[0])}` : `On ${f.pages.length} of ${report.pages.length} pages`) : '';
   return `<article class="item"><input type="checkbox" id="p-${f.id}" data-pick="${f.id}" ${picks.has(f.id) ? 'checked' : ''}><div><span class="in-it">In your prompt</span>
-    <h3><label for="p-${f.id}">${esc(c.title)}</label></h3><p class="at">${[where, n > 1 && plural(n, 'example')].filter(Boolean).join(', ')}</p>
-    <p class="say" data-say="${f.id}">${esc(c[voice])}</p><p class="why wide"><b>Why it matters:</b> ${esc(c.why)}</p>
-    <details data-id="${f.id}"><summary><span class="wide">Where it is and how to fix it</span><span class="phone-only">Why it matters and how to fix it</span><span class="sr">: ${esc(c.title)}</span></summary><div class="how"><p class="easy" data-easy="${f.id}"></p><p class="phone-only"><b>Why it matters:</b> ${esc(c.why)}</p><p><b>How to fix it:</b> ${esc(c.fix)}</p><p><b>You’ll know it’s done when:</b> ${esc(c.done)}</p><ul class="spots"></ul></div></details></div></article>`;
+    <h3><label for="p-${f.id}">${esc(c.title)}</label></h3><p class="at"><b class="${c.pri}">${PRIORITIES[c.pri].name}</b>${where || n > 1 ? `: ${[where, n > 1 && plural(n, 'example')].filter(Boolean).join(', ').replace(/^On/, 'on')}` : ''}</p>
+    <p class="say" data-say="${f.id}">${esc(c[voice])}</p>
+    <details data-id="${f.id}"><summary>Why it matters, where it is and how to fix it<span class="sr">: ${esc(c.title)}</span></summary><div class="how"><p class="easy" data-easy="${f.id}"></p><p><b>Why it matters:</b> ${esc(c.why)}</p><p><b>How to fix it:</b> ${esc(c.fix)}</p><p><b>You’ll know it’s done when:</b> ${esc(c.done)}</p><ul class="spots"></ul></div></details></div></article>`;
 }
 /** Optional ideas. They sit outside the findings, so nothing here can reach the score. */
 function drawIdeas() {
-  const I = report.ideas, box = $('dynamic'); box.hidden = !I; if (!I) return;
+  const I = report.ideas, box = $('d-dynamic'); box.hidden = !I; if (!I) return;
   $('d-have').innerHTML = I.have.length ? `<b>You already have:</b><ul class="ticks">${I.have.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>` : '';
   $('d-none').hidden = !!I.offer.length;
   $('d-list').innerHTML = I.offer.map(({ id, seen }) => { const c = IDEAS[id]; return `<article class="item"><input type="checkbox" id="i-${id}" data-idea="${id}" ${liked.has(id) ? 'checked' : ''}><div><span class="in-it">In your prompt</span>
@@ -445,7 +455,7 @@ function spots(f) {
   f.hits.forEach((h, i) => { const k = (h.snippet || '') + '|' + (h.snippet ? h.note.replace(/ \(\d+ places\)/, '') : h.note); if (!m.has(k)) m.set(k, { ...h, i, pages: [] }); const s = m.get(k); if (!s.pages.includes(h.page)) s.pages.push(h.page); if (!s.rect && h.rect) Object.assign(s, { rect: h.rect, page: h.page, i }); });
   return [...m.values()];
 }
-$('groups').addEventListener('toggle', (e) => {
+$('report').addEventListener('toggle', (e) => {
   const d = e.target; if (!d.open || !d.dataset.id || d.dataset.done) return; d.dataset.done = 1;
   const f = report.findings.find((x) => x.id === d.dataset.id), all = spots(f);
   d.querySelector('.spots').innerHTML = all.slice(0, 12).map((s) => {
@@ -455,10 +465,10 @@ $('groups').addEventListener('toggle', (e) => {
 }, true);
 const showLabel = (word, f, h) => `${word}<span class="sr"> ${esc(CHECKS[f.id].title)}, on ${esc(pretty(h.page))}${h.text ? `, ${esc(h.text)}` : ''}</span>`;
 const relabel = (btn, word) => (btn.firstChild.data = word);
-$('groups').addEventListener('change', (e) => { const id = e.target.dataset.pick; if (!id) return; e.target.checked ? picks.add(id) : picks.delete(id); update(); tell(e.target.checked ? 'Added' : 'Removed'); });
-$('groups').addEventListener('click', (e) => {
+$('report').addEventListener('change', (e) => { const id = e.target.dataset.pick; if (!id) return; e.target.checked ? picks.add(id) : picks.delete(id); update(); tell(e.target.checked ? 'Added' : 'Removed'); });
+$('report').addEventListener('click', (e) => {
   const g = e.target.dataset.group;
-  if (g) { const ids = report.findings.filter((f) => CHECKS[f.id].pri === g).map((f) => f.id), on = !ids.every((i) => picks.has(i)); ids.forEach((i) => { on ? picks.add(i) : picks.delete(i); $('p-' + i).checked = on; }); update(); return tell(on ? `Added ${ids.length}` : `Removed ${ids.length}`); }
+  if (g) { const ids = listed(g), on = !ids.every((i) => picks.has(i)); ids.forEach((i) => { on ? picks.add(i) : picks.delete(i); $('p-' + i).checked = on; }); update(); return tell(on ? `Added ${ids.length}` : `Removed ${ids.length}`); }
   if (e.target.dataset.show !== undefined) reveal(e.target);
 });
 async function reveal(btn) {
@@ -477,20 +487,23 @@ async function reveal(btn) {
   const [x, y, w, t] = h.rect, w0 = f.contentWindow; w0.scrollTo(0, Math.max(0, y + t / 2 - tall / 2));
   const m = document.createElement('i'), top = y - w0.scrollY; m.style.cssText = `left:${(x - 6) * scale}px;top:${(top - 6) * scale}px;width:${(w + 12) * scale}px;height:${(t + 12) * scale}px`; v.append(m);
 }
+const listed = (k) => [...document.querySelectorAll(`#g-${k} [data-pick]`)].map((i) => i.dataset.pick);
+/** The part of the report that holds the first suggestions. */
+const startAt = () => ($('first').hidden ? Object.keys(PRIORITIES).map((k) => 'g-' + k).find($) : 'h-report');
 function update() {
   track(); easy(); saveReport();
-  document.querySelectorAll('[data-group]').forEach((b) => { const ids = report.findings.filter((f) => CHECKS[f.id].pri === b.dataset.group).map((f) => f.id); b.innerHTML = `${ids.every((i) => picks.has(i)) ? 'Untick these' : 'Tick all of these'}<span class="sr">: ${PRIORITIES[b.dataset.group].name}</span>`; });
+  document.querySelectorAll('[data-group]').forEach((b) => { const ids = listed(b.dataset.group); b.innerHTML = `${ids.every((i) => picks.has(i)) ? 'Untick these' : 'Tick all of these'}<span class="sr">: ${PRIORITIES[b.dataset.group].name}</span>`; });
   const old = $('out').value; $('out').value = writePrompt(); $('copy').disabled = !picks.size && !judge.size && !liked.size;
   $('count').textContent = `${plural(picks.size, 'fix', 'fixes')}${liked.size ? ` and ${plural(liked.size, 'idea')}` : ''} in your prompt`;
   if (old !== $('out').value) $('copied').textContent = old && old === copiedText ? 'Your prompt has changed, so copy it again.' : '';
   // The same fixes, in the same order and with the same numbers, as in the prompt text.
-  const mine = report.findings.filter((f) => picks.has(f.id)), first = Object.keys(PRIORITIES).find((k) => $('g-' + k));
+  const mine = report.findings.filter((f) => picks.has(f.id)), first = startAt();
   const ideas = (report.ideas?.offer || []).filter((i) => liked.has(i.id));
   $('fix-head').textContent = `${ideas.length ? 'Fixes and ideas' : 'Fixes'} you picked (${mine.length + ideas.length})`;
   $('fix-list').innerHTML = mine.map((f) => `<li><span>${esc(CHECKS[f.id].title)}</span><button type="button" data-drop="${f.id}" aria-label="Remove: ${esc(CHECKS[f.id].title)}">Remove</button></li>`).join('')
     + ideas.map(({ id }) => `<li><span>${esc(IDEAS[id].title)} <small>Idea</small></span><button type="button" data-drop="idea:${id}" aria-label="Remove: ${esc(IDEAS[id].title)}">Remove</button></li>`).join('');
-  $('fix-many').hidden = mine.length <= START_FIXES; $('fix-none').hidden = !!(mine.length + ideas.length);
-  $('fix-none').innerHTML = first ? `No fixes yet. Tick a suggestion and it appears here and in the prompt. <a href="#g-${first}">Go to the suggestions</a>` : report.pages.length ? 'This check found nothing to fix, so your prompt only asks the questions below.' : 'We couldn’t read your site, so there are no fixes to list. Your prompt only asks the questions below.';
+  $('fix-many').hidden = mine.length <= MANY; $('fix-none').hidden = !!(mine.length + ideas.length);
+  $('fix-none').innerHTML = first ? `No fixes yet. Tick a suggestion and it appears here and in the prompt. <a href="#${first}">Go to the suggestions</a>` : report.pages.length ? 'This check found nothing to fix, so your prompt only asks the questions below.' : 'We couldn’t read your site, so there are no fixes to list. Your prompt only asks the questions below.';
 }
 let copiedText = '', quiet;
 /** A short message by the count at the bottom, read aloud by screen readers. */
@@ -519,11 +532,11 @@ function track() {
     if (k === 'access' && now[k] === 100) li.querySelector('small').insertAdjacentHTML('beforeend', '. <a href="#not-access">See what needs a person</a>');
   }
   if (Object.keys(AREAS).every((k) => now[k] === null)) { $('a-next').hidden = true; return; }
-  const [low, area] = Object.entries(AREAS).filter(([k]) => now[k] !== null).reduce((m, e) => (now[e[0]] < now[m[0]] ? e : m)), first = Object.keys(PRIORITIES).find((k) => $('g-' + k)), next = $('a-next');
+  const [low, area] = Object.entries(AREAS).filter(([k]) => now[k] !== null).reduce((m, e) => (now[e[0]] < now[m[0]] ? e : m)), first = startAt(), next = $('a-next');
   next.querySelector('h3').textContent = now[low] < 80 ? `Start with ${area.name.toLowerCase()}` : now.all === null ? 'Look at what’s missing' : 'In good shape';
   next.querySelector('p').textContent = now[low] < 80 ? 'It’s your lowest score, so it has the most room to improve.' : now.all === null ? 'What we could check is healthy, but important parts weren’t checked.' : 'Every area we checked is in the healthy zone. What’s left is polish.';
   const gaps = now.all === null && now[low] >= 80;
-  next.querySelector('a').href = gaps ? '#h-not' : first ? '#g-' + first : '#prompt'; next.querySelector('a').textContent = gaps ? 'See what wasn’t checked' : first ? 'See what to fix' : 'See my prompt';
+  next.querySelector('a').href = gaps ? '#h-not' : first ? '#' + first : '#prompt'; next.querySelector('a').textContent = gaps ? 'See what wasn’t checked' : first ? 'See what to fix' : 'See my prompt';
   if (report.limits.faint?.length && !findings.some((f) => CHECKS[f.id].pri !== 'call')) {
     next.querySelector('h3').textContent = 'Some words are nearly invisible'; next.querySelector('p').textContent = 'They’re almost the same color as their background. Only you know if they’re hidden on purpose.';
     next.querySelector('a').href = '#h-not'; next.querySelector('a').textContent = 'See which words';
@@ -591,6 +604,7 @@ const areas = Object.entries(AREAS);
 $('n-areas').textContent = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][areas.length] || areas.length;
 $('crew').innerHTML = areas.map(([k, a]) => `<li class="c-${k}">${portrait(k)}<div><h3>${a.name}</h3><p><b>${a.who}</b> ${a.job[0].toLowerCase() + a.job.slice(1)}</p></div></li>`).join('');
 $('huddle').innerHTML = areas.map(([k]) => portrait(k)).join('');
+$('door-crew').innerHTML = areas.map(([k]) => portrait(k)).join('');
 $('busy-crew').innerHTML = [...areas.map(([k]) => k), 'ideas'].map(portrait).join('');
 document.querySelectorAll('[data-guide]').forEach((x) => (x.innerHTML = portrait('ideas')));
 // The sample report on the front page. The overall score is the average of these, as in a real one.

@@ -33,6 +33,9 @@ Both need Playwright installed globally (`npm install -g playwright`, then `npx 
 - **Since your last check.** Scores are compared only when the pages, the kind of check and the rules match. Raise `RULES` in `app.js` when checks or scoring change.
 - **Links that go nowhere** are skipped when nobody can see them. Links in a closed menu, or that only phones show, still count.
 - **Who the site is for** is kept in the browser with that site's address, so another site starts empty.
+- **The first three fixes.** `topFixes()` in `app.js` picks them: critical first, then the highest severity, never "Your call".
+- **Dark versions.** `lightOnly()` in `engine.js` makes sure the light version of a site is measured, whatever the visitor's device is set to. The report says when there's a dark version it didn't check.
+- **Text without its colors yet.** On a page read before its scripts ran, text still in the browser's default color isn't judged as faint, because a script may color it later. `unstyled()` in `engine.js` spots it.
 - **Contrast themes.** The measured copy keeps the website's own colors, while Second Look follows the visitor's theme.
 - **Logo.** It blinks twice when the page opens, and makes a sound only when tapped. It stays still for people who ask for less motion.
 - **Free plan limits.** Cloudflare's free plan allows one browser page every 10 seconds and 10 minutes a day, so the tool waits between pages.

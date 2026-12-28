@@ -210,3 +210,21 @@ textarea{width:100%;font:15px/1.55 ui-monospace,Menlo,Consolas,monospace;padding
 .hello [aria-invalid=true]{border-color:var(--red)}.hello .ask-grid .err{margin-top:8px}.trap{position:absolute;left:-999px;width:1px;height:1px;overflow:hidden}
 .send{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}.send .err{flex:1 1 260px}.foot .sent{font-weight:600}.sent:empty{display:none}
 @media(max-width:760px){.ask-grid{grid-template-columns:1fr}}
+/* The report opens with the score and the first few fixes. Everything else waits behind a door. */
+.opening{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px 44px;align-items:start}.opening.alone{align-items:center}
+.scorecard{display:grid;justify-items:center;gap:14px;padding:30px 26px;border-radius:28px;color:#fff;text-align:center;background:radial-gradient(120% 160% at 0% 0%,#5b3bd0 0%,#3a2196 48%,#23135f 100%)}.band .scorecard p{margin:0;text-wrap:balance}.scorecard #dial-then{font-size:20px}.scorecard #covered,.scorecard #since{font-size:16px;font-weight:400}
+.first{margin-top:18px;padding:4px 28px;border-radius:var(--r);background:#fff;box-shadow:var(--lift)}.first .item{padding:20px 0}.first .item:last-child{border:0}.band .first p{margin-top:0}.band .first .say{max-width:none}.first details{margin-top:4px}.first .item .how{margin-bottom:8px}
+.item .at{margin-bottom:6px}.item .at b{font-weight:600;color:var(--c)}.item details{margin-top:4px}
+.band .inline{margin-top:26px}.band .kind{max-width:none}
+.doors{padding-block:32px 8px;display:grid;gap:12px}.door{margin:0;border:2px solid var(--line);border-radius:var(--r);background:#fff}.door[hidden]{display:none}
+.door>summary{display:grid;grid-template-columns:minmax(0,1fr) auto 24px;gap:0 20px;align-items:center;width:100%;padding:18px 24px;list-style:none;color:var(--ink);border-radius:18px}.door>summary::-webkit-details-marker{display:none}.door>summary:hover{background:var(--fog)}
+.door>summary h2{grid-column:1;font-size:24px;line-height:1.2}.door>summary h2 span{font-weight:400;color:var(--soft)}.door>summary p{grid-column:1;margin-top:4px;font-weight:400;font-size:16px;color:var(--soft)}
+.door>summary::after{content:"";grid-area:1/3/3/4;width:12px;height:12px;margin:-6px auto 0;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg)}.door[open]>summary::after{transform:rotate(225deg);margin-top:6px}
+.door>:not(summary){margin-inline:24px}.door>:last-child{margin-bottom:24px}.door-crew{grid-area:1/2/3/3;display:flex;gap:8px}.door-crew .pal{width:44px;overflow:visible}
+.door .key{margin-block:6px 18px;max-width:none}.door .key li::before{background:var(--z)}.door .key .help{color:var(--soft)}.door .group:first-child{margin-top:12px}.door .item:last-child{border:0}.door li{overflow-wrap:break-word}#good li,#not li{padding-block:8px;border-bottom:1px solid var(--line)}#good li:last-child,#not li:last-child{border:0}
+.caution{margin-top:12px}.again{margin:24px 0 48px}.again p{margin:0;font-size:16px;max-width:none}
+@media(max-width:860px){.opening{grid-template-columns:minmax(0,1fr)}.scorecard{grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;align-content:center;gap:8px 24px}.scorecard .dial{grid-row:1/span 3}.scorecard #dial-then:empty+#covered{align-self:center}}
+@media(max-width:520px){.scorecard{padding:18px;gap:6px 16px}.scorecard .dial{width:116px;height:116px}.scorecard .dial>div{width:92px;height:92px}.scorecard .dial strong{font-size:38px}#dial-z{font-size:14px}.scorecard #dial-then{font-size:17px}.scorecard #covered,.scorecard #since{font-size:15px}.first{padding:2px 16px}.first .item{padding:16px 0}.doors{padding-top:22px}.door>summary{padding:14px 16px;gap:0 12px;grid-template-columns:minmax(0,1fr) 24px}.door>summary::after{grid-area:1/2/3/3}.door>summary h2{font-size:20px}.door-crew{display:none}.door>:not(summary){margin-inline:16px}}
+.first .in-it{display:none}.first .item{padding:15px 0}.first summary{padding:6px 0}.again{margin:24px 0 0}.doors~.wrap:has(+.promptband){padding-bottom:44px}
+@media(max-width:520px){.scorecard .dial{width:128px;height:128px}.scorecard .dial>div{width:104px;height:104px}}
+.start #sum{max-width:none;text-wrap:pretty}
