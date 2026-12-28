@@ -257,3 +257,11 @@ textarea{width:100%;font:15px/1.55 ui-monospace,Menlo,Consolas,monospace;padding
 #report.hand .spots code{display:none}
 /* Front page extras wait behind doors, so the page stays short. */
 .more-doors{padding:8px 0 0}.more-doors .get,.more-doors .explain{margin-top:8px}.more-doors .lists{margin-top:8px}
+/* How it works, with depth: raised cards, and small scenes drawn from the real screens. */
+.scene,.sheet{display:block;overflow:visible}.scene .up,.sheet .up{filter:drop-shadow(0 4px 5px rgba(35,19,95,.22))}
+.steps{margin-top:28px}.steps>li{position:relative;padding:0 22px 24px;border:0;box-shadow:0 1px 2px rgba(35,19,95,.12),0 14px 30px rgba(35,19,95,.15)}
+.steps .scene{width:calc(100% + 44px);margin:0 -22px;padding:14px 12px 26px;border-radius:var(--r) var(--r) 0 0;background:var(--sky)}
+.steps>li::before{position:relative;z-index:1;order:1;margin:-22px 0 12px;width:44px;height:44px;border:4px solid #fff;box-shadow:0 4px 10px rgba(35,19,95,.28)}.steps>li{display:flex;flex-direction:column}.steps .scene{order:0}.steps h3{order:2}.steps p{order:3}
+.howto .ways-head{margin:52px 0 34px}.ways{gap:20px}.way{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 186px;column-gap:18px;align-content:start;box-shadow:0 1px 2px rgba(35,19,95,.12),0 14px 30px rgba(35,19,95,.15)}.way.ai{background:linear-gradient(150deg,#f1edff,#d6ccfb)}.way.self{background:linear-gradient(150deg,#e8fbf1,#bdebd3)}
+.way>*{grid-column:1}.way .sheet{grid-column:2;grid-row:1/span 3;width:206px;margin:-44px 0 0 -4px}.howto .after{margin-top:26px}
+@media(max-width:700px){.steps .scene{display:none}.steps{gap:16px}.steps>li{display:grid;padding:18px 16px}.steps>li::before{margin:0;border:0;width:40px;height:40px}.howto .ways-head{margin:40px 0 28px}.way{grid-template-columns:minmax(0,1fr) 104px;column-gap:10px}.way .sheet{grid-row:1/span 2;width:118px;margin:-34px 0 0 -6px}.way ol{grid-column:1/-1}}
