@@ -265,3 +265,5 @@ textarea{width:100%;font:15px/1.55 ui-monospace,Menlo,Consolas,monospace;padding
 .howto .ways-head{margin:52px 0 34px}.ways{gap:20px}.way{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 186px;column-gap:18px;align-content:start;box-shadow:0 1px 2px rgba(35,19,95,.12),0 14px 30px rgba(35,19,95,.15)}.way.ai{background:linear-gradient(150deg,#f1edff,#d6ccfb)}.way.self{background:linear-gradient(150deg,#e8fbf1,#bdebd3)}
 .way>*{grid-column:1}.way .sheet{grid-column:2;grid-row:1/span 3;width:206px;margin:-44px 0 0 -4px}.howto .after{margin-top:26px}
 @media(max-width:700px){.steps .scene{display:none}.steps{gap:16px}.steps>li{display:grid;padding:18px 16px}.steps>li::before{margin:0;border:0;width:40px;height:40px}.howto .ways-head{margin:40px 0 28px}.way{grid-template-columns:minmax(0,1fr) 104px;column-gap:10px}.way .sheet{grid-row:1/span 2;width:118px;margin:-34px 0 0 -6px}.way ol{grid-column:1/-1}}
+/* On tablets the two fix-it boxes stack, so the sheets do not squeeze the steps. */
+@media(min-width:701px) and (max-width:1080px){.ways{grid-template-columns:minmax(0,1fr);gap:44px}}
