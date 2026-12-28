@@ -15,18 +15,10 @@
 <main id="main">
   <section id="start" aria-labelledby="h-start">
     <div class="hero"><div id="last" class="wrap last" hidden><p><span></span> <button type="button" id="last-open">Open it<span class="sr">: your last report</span></button></p></div><div class="wrap hero-in">
-      <div><h1 id="h-start" class="chart"><span>See your</span> <span>site the way</span> <span>a first-time visitor sees it,</span> <span>then get the prompt to fix it</span></h1>
-      <p class="lead"><b>Made for people building their own website.</b> Enter yours, and we check it in <b id="n-areas"></b> areas, give it a health score out of 100, and explain what to improve and why. It’s free, with no sign-up.</p><p class="lead tohow"><a href="#how">See how it works</a></p><div id="huddle" class="huddle" aria-hidden="true"></div></div>
-      <form id="ask" class="card" novalidate>
-        <label for="url" class="big">Your website’s home page</label>
-        <p id="url-help" class="help">For example, yoursite.com. You’ll choose which pages to check next.</p>
-        <input id="url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" aria-describedby="url-help url-err">
-        <p id="url-err" class="err" role="alert"></p>
-        <button class="go" type="submit">Find my pages</button>
-        <p class="honest" id="honest">Second Look catches many common problems, but not everything. Look through your site yourself too, and trust your eyes.</p>
-        <fieldset><legend class="big">How do you like your feedback?</legend><p class="help">This only changes the wording. You get the same findings, scores and fixes, and you can switch styles in your report.</p><div class="voices described" data-voices="start"></div></fieldset>
-        <div class="example"><p>Here’s an example of how your feedback will sound, based on the style you picked above.</p><blockquote id="sample" aria-live="polite"></blockquote></div>
-      </form>
+      <div><h1 id="h-start" class="chart welcome"><span>Welcome to</span> <span>Second Look</span> <span>See your site the way a first-time visitor sees it, and find out how to fix it</span></h1>
+      <p class="lead"><b>Made for people building their own website.</b> We check yours in <b id="n-areas"></b> areas, give it a health score out of 100, and explain what to improve and why. It’s free, with no sign‑up.</p>
+      <p class="begin"><a class="go" href="#h-check">Check my website</a></p></div>
+      <div id="huddle" class="huddle" aria-hidden="true"></div>
     </div></div>
     <section id="how" class="wrap howto" aria-labelledby="h-how"><h2 id="h-how" tabindex="-1">How it works</h2>
       <ol class="steps">
@@ -38,16 +30,27 @@
       <h3 class="ways-head">Then fix it, whichever way you built it</h3>
       <div class="ways">
         <div class="way ai"><h4>If you built it with AI</h4><p class="gets">You get one prompt with your fixes in it.</p><ol><li>Tick the fixes you want.</li><li>Copy your prompt.</li><li>Paste it into the AI you built with, such as Claude, Gemini or ChatGPT.</li></ol></div>
-        <div class="way self"><h4>If you didn’t use AI</h4><p class="gets">You get the details to fix each one yourself.</p><ol><li>Open a fix to see why it matters and how to fix it.</li><li>Press “Show me”, where there is one, to see the spot on your page.</li><li>Change it in your website builder, or send the details to whoever looks after your site.</li></ol></div>
+        <div class="way self"><h4>If you didn’t use AI</h4><p class="gets">You get a to-do list in plain words.</p><ol><li>Choose “Without AI” in your results.</li><li>Open a fix to see why it matters and how to do it yourself.</li><li>Copy your to-do list and work through it, or send it to whoever looks after your site.</li></ol></div>
       </div>
       <p class="after">Once your changes are online, check again to see if your score went up.</p></section>
+    <section id="check" class="check" aria-labelledby="h-check"><div class="wrap"><h2 id="h-check" tabindex="-1">Your turn</h2>
+      <form id="ask" class="card" novalidate>
+        <div><label for="url" class="big">Your website’s home page</label>
+        <p id="url-help" class="help">For example, yoursite.com. You’ll choose which pages to check next.</p>
+        <input id="url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" aria-describedby="url-help url-err">
+        <p id="url-err" class="err" role="alert"></p></div>
+        <fieldset><legend class="big">How do you like your feedback?</legend><p class="help">This only changes the wording. You get the same findings, scores and fixes, and you can switch styles in your report.</p><div class="voices described" data-voices="start"></div></fieldset>
+        <div class="example"><p>Here’s an example of how your feedback will sound, based on the style you picked above.</p><blockquote id="sample" aria-live="polite"></blockquote></div>
+        <div class="finish"><button class="go" type="submit">Find my pages</button>
+        <p class="honest" id="honest">Second Look catches many common problems, but not everything. Look through your site yourself too, and trust your eyes.</p></div>
+      </form></div></section>
     <div class="wrap crewhead"><h2>Meet the team</h2><p>What we check, and who does it.</p></div>
     <ul id="crew" class="wrap crew"></ul>
     <div class="about"><div class="wrap">
       <div class="guide c-ideas"><div data-guide></div><div><h3>Make it more dynamic</h3><p id="guide-job"></p></div></div>
       <p class="more">We’re still adding to the list.</p>
       <details id="full"><summary></summary><div id="lists" class="lists"></div></details>
-      <div class="get"><h2>What you get</h2><p>A score for each area, the fixes that matter most, and a prompt to paste into your AI.</p>
+      <div class="get"><h2>What you get</h2><p>A score for each area, the fixes that matter most, and a prompt to paste into your AI, or a to-do list if you’re not using one.</p>
         <div class="sample" role="img" id="sample-report"><div class="s-top"><div class="dial watch" style="--n:79;--t:79"><div><strong>79</strong><span>Needs care</span></div></div><ul id="s-areas"></ul></div>
           <div class="s-low"><div class="s-fix"><span class="s-tick"></span><div><b>Some text is too faint against its background</b><p id="s-why"></p></div></div>
           <div class="s-prompt"><b>Your prompt</b><p>I’m improving my website. A UX check found the problems below. Please fix them.</p><p>1. Some text is too faint…</p></div></div></div>
@@ -89,6 +92,7 @@
       </div>
       <div id="strengths" class="strengths" role="status"></div>
       <fieldset class="inline"><legend>Tell me</legend><div class="voices small" data-voices="report"></div></fieldset>
+      <fieldset class="inline"><legend>I’ll make the changes</legend><div class="voices small" data-how="top"></div></fieldset>
       <p id="kind" class="kind"></p><button type="button" class="quiet" id="closer" hidden></button>
     </div></div>
     <div class="wrap doors">
@@ -103,18 +107,20 @@
       <details class="door" id="d-not"><summary><h2 id="h-not">What this couldn’t check <span id="n-not"></span></h2><p>A few things to look at yourself.</p></summary><ul id="not"></ul></details>
     </div>
     <div class="wrap"><div class="caution"><p class="lead-in"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3.2 22 20.5H2Z" fill="#ffc83d" stroke="#14121f" stroke-width="2" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="#14121f" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.3" fill="#14121f"/></svg><b>Two sets of eyes are better than one</b></p><p>Second Look checks for <span id="n-checks">dozens of</span> common problems and shows you where they are. No tool catches everything or gets every call right, so look through your site too. If something feels off, trust your eyes.</p></div></div>
-    <div class="wrap"><div id="again" class="again"><button type="button" class="quiet" id="next-set" data-next></button><button type="button" class="quiet" data-recheck></button><button type="button" class="quiet" id="choose">Choose other pages</button><p><span id="or-back">Or use your browser’s Back button. </span>A new check replaces this report, so copy your prompt first. Until then it’s saved in this browser, on this device only.</p></div></div>
+    <div class="wrap"><div id="again" class="again"><button type="button" class="quiet" id="next-set" data-next></button><button type="button" class="quiet" data-recheck></button><button type="button" class="quiet" id="choose">Choose other pages</button><p><span id="or-back">Or use your browser’s Back button. </span>A new check replaces this report, so copy your <span data-word="out">prompt</span> first. Until then it’s saved in this browser, on this device only.</p></div></div>
     <section id="prompt" class="promptband" aria-labelledby="h-prompt"><div class="wrap">
-      <h2 id="h-prompt" tabindex="-1">Your prompt</h2>
-      <p>We write this from what you tick. Copy it, then paste it into the AI you’re building your website with: Claude, Gemini, ChatGPT or another.</p>
+      <h2 id="h-prompt" tabindex="-1" data-word="Out">Your prompt</h2>
+      <p class="by-hand">We write this from what you tick, in plain words. Copy it and work through it, or send it to whoever looks after your site.</p>
+      <p class="by-ai">We write this from what you tick. Copy it, then paste it into the AI you’re building your website with: Claude, Gemini, ChatGPT or another.</p>
+      <fieldset class="inline"><legend>I’ll make the changes</legend><div class="voices small" data-how="prompt"></div></fieldset>
       <div class="promptgrid">
-        <div class="inside"><h3>What’s in your prompt</h3>
-          <div class="whom"><label for="whom">Who is your site for? <span>(optional)</span></label><p class="help" id="whom-help">For example, “busy parents looking for birthday cakes”. It helps your AI give advice that fits them.</p><input id="whom" type="text" maxlength="200" autocomplete="off" aria-describedby="whom-help"></div>
+        <div class="inside"><h3 data-word="whats">What’s in your prompt</h3>
+          <div class="whom by-ai"><label for="whom">Who is your site for? <span>(optional)</span></label><p class="help" id="whom-help">For example, “busy parents looking for birthday cakes”. It helps your AI give advice that fits them.</p><input id="whom" type="text" maxlength="200" autocomplete="off" aria-describedby="whom-help"></div>
           <h4 id="fix-head" tabindex="-1"></h4><p id="fix-many" class="help">That’s a lot for one go. Three to five at a time are easier to check, and you can come back for the rest.</p><ol id="fix-list"></ol><p id="fix-none"></p>
-        <fieldset id="judge"><legend>Questions for your AI</legend><p class="help">These need judgment, so this tool can’t measure them. Tick the ones you want to ask.</p></fieldset></div>
-        <div><label for="out" class="sr">Prompt text</label><textarea id="out" readonly rows="18"></textarea><button class="go" id="copy" type="button">Copy the prompt</button><span id="copied" role="status"></span><div class="then" id="more-pages"><p>Ready for more pages? Copy your prompt first, because a new check replaces this report.</p><button type="button" class="quiet" data-next></button></div><div class="then" id="then"><p>Made the changes and put them online? See what’s better.</p><button type="button" class="quiet" data-recheck></button></div></div>
+        <fieldset id="judge"><legend><span class="by-ai">Questions for your AI</span><span class="by-hand">Questions to ask yourself</span></legend><p class="help by-hand">These need judgment, so this tool can’t measure them. Tick the ones you want on your list.</p><p class="help by-ai">These need judgment, so this tool can’t measure them. Tick the ones you want to ask.</p></fieldset></div>
+        <div><label for="out" class="sr" data-word="text">Prompt text</label><textarea id="out" readonly rows="18"></textarea><button class="go" id="copy" type="button" data-word="copy">Copy the prompt</button><span id="copied" role="status"></span><div class="then" id="more-pages"><p>Ready for more pages? Copy your <span data-word="out">prompt</span> first, because a new check replaces this report.</p><button type="button" class="quiet" data-next></button></div><div class="then" id="then"><p>Made the changes and put them online? See what’s better.</p><button type="button" class="quiet" data-recheck></button></div></div>
       </div></div></section>
-    <div id="dock"><div class="wrap"><p><span id="count"></span> <span id="added" role="status"></span></p><a class="go" href="#prompt">See my prompt</a></div></div>
+    <div id="dock"><div class="wrap"><p><span id="count"></span> <span id="added" role="status"></span></p><a class="go" href="#prompt" data-word="see">See my prompt</a></div></div>
   </section>
 </main>
 <footer class="foot"><div class="wrap">
@@ -138,7 +144,7 @@
     <li><b>The address you enter</b> goes to our small server on Cloudflare, along with the pages and links we check. It opens those public pages, plus one made-up address to see how the site handles a missing page, and passes them back to your browser. Some pages are opened in Cloudflare’s own web browser first. Our server saves none of it.</li>
     <li><b>The checking happens in your browser.</b> It loads pictures and fonts straight from the website you’re checking, the same as if you had visited it. The lettering on this page comes from Google Fonts.</li>
     <li><b>Your internet address</b> is seen by those companies, as it is on any website. Our server uses it only to stop one person making too many requests at once.</li>
-    <li><b>Saved in this browser only:</b> your last address, feedback style, page list, who you say your site is for, and latest report with your place in it and what changed since the one before. Your prompt goes nowhere until you copy and paste it.</li>
+    <li><b>Saved in this browser only:</b> your last address, feedback style, whether you’re using AI, page list, who you say your site is for, and latest report with your place in it and what changed since the one before. Your prompt or to-do list goes nowhere until you copy and paste it.</li>
     <li><b>The contact form</b> is the one place where our server saves something, and only when you press Send. We keep your message, the date, and anything you add in the optional boxes in private storage on Cloudflare, and a copy comes to us by email. We use it only to read and answer you. It’s kept apart from your checks, so we can’t see your report. To have a message deleted, send us another one asking us to.</li></ul>
     <button type="button" class="quiet" id="forget">Delete what’s saved in this browser</button> <span id="forgot" role="status"></span></details>
 </div></footer>

@@ -38,6 +38,13 @@ await first.uncheck(); assert.match(await b1.textContent('#added'), /^Removed\. 
 await b1.click('#dock a'); await b1.waitForSelector('#dock.away', { state: 'attached' }); assert.ok(await b1.isHidden('#dock a'));
 while (await b1.locator('#fix-list button').count()) await b1.locator('#fix-list button').first().click();
 assert.ok(await b1.isVisible('#fix-none a')); assert.equal(await b1.textContent('#count'), '0 fixes in your prompt'); assert.equal(await b1.evaluate(() => document.activeElement.id), 'fix-head'); assert.equal(await b1.locator('.item > input:checked').count(), 0);
+// Without AI, the same picks become a to-do list in plain words. Switching back gives the same prompt.
+{ const { SELF, SELF_IDEAS } = await import('../public/self.js'), { CHECKS } = await import('../public/checks.js'), { IDEAS } = await import('../public/ideas.js');
+  assert.deepEqual(Object.keys(SELF).sort(), Object.keys(CHECKS).sort()); assert.deepEqual(Object.keys(SELF_IDEAS).sort(), Object.keys(IDEAS).sort()); for (const [k, t] of [...Object.entries(SELF), ...Object.entries(SELF_IDEAS)]) assert.doesNotMatch(t, /<|aria-|css|\bh[1-6]>/i, 'too technical: ' + k);
+  for (const i of [0, 1]) await b1.locator('.item > input').nth(i).check(); const prompt = await text(), at = (n) => b1.locator(`[data-how=${n}] input[value=${n === 'top' ? 'hand' : 'ai'}]`);
+  await at('top').check(); assert.match(await text(), /^To-do list for /); for (const [i, t] of (await listed()).entries()) assert.ok((await text()).includes(`\n[ ] ${i + 1}. ${t}\n`)); assert.doesNotMatch(await text(), /\bAI\b/);
+  assert.equal(await b1.textContent('#count'), '2 fixes on your to-do list'); assert.equal(await b1.textContent('#copy'), 'Copy my to-do list'); assert.ok(await b1.isHidden('#whom'));
+  await at('prompt').check(); assert.equal(await text(), prompt); assert.equal(await b1.textContent('#copy'), 'Copy the prompt'); }
 // Problems that hide well: each must be found, and none may be listed as working. Things we can't confirm are said out loud.
 const sly = await scan(8802, '/sneaky/'); console.log('sneaky:', sly.score, sly.ids.join(' '), JSON.stringify(sly.areas)); console.log('  good:', sly.good.join(' | ')); console.log('  not:', sly.not);
 for (const id of ['overflow', 'brokenLinks', 'focusHidden', 'contrast', 'noName', 'noLabel']) assert.ok(sly.ids.includes(id), 'missed ' + id);
