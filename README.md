@@ -16,12 +16,12 @@ People building their own website, especially with help from AI, who don't have 
 
 1. **Enter your home page.** Second Look finds your other pages, and you pick which to check.
 2. **Choose how you like your feedback:** professional UX designer, straight talk, supportive coach, or explain it like I'm 5. The style changes the wording, never the findings.
-3. **Read your health check.** Each page is looked at in laptop size and phone size. You get a score out of 100 and a score for each area.
-4. **Tick what you want to fix.** Every suggestion says why it matters, where it is, and how to know it's done.
+3. **Read your health check.** Each page is looked at in laptop size and phone size. It opens with a score out of 100 and the three fixes that matter most. A score for each area and everything else it found are one tap away.
+4. **Tick what you want to fix.** The first three are ticked for you. Every suggestion says why it matters, where it is, and how to know it's done.
 5. **Say who your site is for**, if you like. It helps your AI give advice that fits those people.
 6. **Copy one prompt** into your AI, make the changes, and check again to see how your score changed.
 
-![A health check for a made-up bakery website, scoring 6 out of 100, with a score card for each area](docs/images/health-check.jpg)
+![A health check for a made-up bakery website, scoring 20 out of 100, next to the three fixes to start with](docs/images/health-check.jpg)
 
 *The website in these pictures is a made-up bakery, built with mistakes on purpose for testing.*
 
@@ -43,13 +43,14 @@ A seventh character, Ziggy, suggests ways to make a site feel livelier. Those id
 ## Design choices
 
 - **Results like a health tracker.** Scores run from "Danger zone" to "Healthy", so you can tell how a site is doing at a glance.
+- **Help first, detail second.** The report starts with three fixes instead of a long list, so it doesn't feel overwhelming.
 - **Sorted by what matters.** Suggestions are Critical, Nice to have, or Your call. "Your call" items never cost points, because some things are a matter of taste.
 - **Feedback in a voice you can hear.** The same finding is written four ways, because "contrast ratio" helps one person and puts off another.
 - **Characters with jobs, used lightly.** They make the areas easy to remember, and stay out of the way of the advice.
 - **Honest about its limits.** Anything that couldn't be checked is listed, not counted as a pass. The report reminds you that two sets of eyes are better than one.
 - **Private by design.** The server doesn't save the websites you check. Your last report, and who you say your site is for, stay in your own browser. Only a message you choose to send us is saved.
 
-![A suggestion about faint text, with why it matters, how to fix it, and where it was found](docs/images/suggestion.jpg)
+![A suggestion about images with no description, opened to show why it matters, how to fix it and where it was found](docs/images/suggestion.jpg)
 
 ## What it can't check
 
