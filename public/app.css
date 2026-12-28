@@ -232,7 +232,6 @@ textarea{width:100%;font:15px/1.55 ui-monospace,Menlo,Consolas,monospace;padding
 /* On phones the zone name in the score ring is 15px, like the smallest text elsewhere, and the ring grows a little to fit it. */
 @media(max-width:520px){#dial-z{font-size:15px}.scorecard .dial{width:136px;height:136px}.scorecard .dial>div{width:116px;height:116px}}
 /* Front page: what happens, step by step, then what to do with the results whether or not the site was built with AI. */
-.tohow a{font-weight:600;display:inline-block;padding:10px 0}
 .howto{padding-block:64px 0}.howto h2:focus{outline:0}.steps{list-style:none;counter-reset:step;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .steps>li{counter-increment:step;padding:22px;border:2px solid var(--line);border-radius:var(--r);background:#fff}.steps>li::before{content:counter(step);display:grid;place-items:center;width:40px;height:40px;margin-bottom:14px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;font-size:19px}
 .steps h3{font-size:20px;line-height:1.25;margin-bottom:8px}.steps p{font-size:17px}
@@ -242,3 +241,17 @@ textarea{width:100%;font:15px/1.55 ui-monospace,Menlo,Consolas,monospace;padding
 @media(max-width:1080px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:860px){.ways,.explain-in{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.howto{padding-top:44px}.steps{grid-template-columns:minmax(0,1fr);gap:12px}.steps>li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 14px;padding:16px}.steps>li::before{grid-row:1/span 2;margin:0}.steps h3{margin-bottom:4px}.way{padding:18px}.howto .ways-head{margin-top:32px}}
+/* The front page goes: welcome, how it works, your website and feedback style, then the team. */
+.welcome span:nth-child(1){font-size:clamp(28px,3.4vw,42px);letter-spacing:-.015em;margin-bottom:.1em}.welcome span:nth-child(2){font-size:clamp(44px,6.3vw,86px);letter-spacing:-.035em;margin-bottom:.3em;white-space:nowrap}.welcome span:nth-child(3){font-size:clamp(22px,2.4vw,30px);line-height:1.25;color:#41279f;margin:0;text-wrap:balance}
+.hero-in{align-items:center}.hero .huddle{margin-block:0}.begin{margin-top:26px;text-align:center}.begin .go{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.howto{padding-block:64px 72px}.check{background:var(--sky);padding-block:64px 72px}.check h2:focus{outline:0}.check .card{margin-top:22px;gap:26px}
+.check .described{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}.check .described label,.check .described span{height:100%}.check .example{margin:0}
+.finish{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 28px;align-items:center}#ask .finish .go{margin:0;min-width:260px}#ask .finish .honest{margin:0}
+@media(max-width:1000px){.check .described{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.hero .huddle{margin:4px auto 0;width:100%}}
+@media(max-width:700px){.howto{padding-bottom:48px}.check{padding-block:44px 48px}.check .described,.finish{grid-template-columns:minmax(0,1fr)}.check .described{gap:8px}#ask .finish .go{min-width:0}}
+.hero .lead{text-wrap:balance}.check .card>div:first-child{display:grid;gap:10px}
+/* Fixes come as a prompt for an AI, or as a to-do list for a person. */
+#report:not(.hand) .by-hand,#report.hand .by-ai{display:none}.how div.by-ai,.how div.by-hand{display:grid;gap:14px}
+.band .inline+.inline{margin-top:14px}.promptband .inline{margin-top:20px}.promptband .voices.small span{background:transparent;color:#fff;border-color:#fff}.promptband .voices.small input:checked+span{background:var(--lilac);border-color:var(--lilac);color:var(--ink)}.promptband .voices.small input:focus-visible+span{outline-color:#fff}
+#report.hand .spots code{display:none}

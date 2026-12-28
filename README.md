@@ -1,12 +1,12 @@
 # Second Look
 
-**See your site the way a first-time visitor sees it, then get the prompt to fix it.**
+**See your site the way a first-time visitor sees it, and find out how to fix it.**
 
-Second Look is a free tool that checks a website for common design and usability problems. It gives the site a health score, explains each problem in plain words, and writes a prompt you can paste into an AI such as Claude, Gemini or ChatGPT to fix them.
+Second Look is a free tool that checks a website for common design and usability problems. It gives the site a health score, explains each problem in plain words, and gives you a prompt to paste into an AI such as Claude, Gemini or ChatGPT. If you're not using AI, you get a to-do list in plain words instead.
 
 **[Try Second Look](https://second-look.pivot-labs.workers.dev)** (free, no sign-up)
 
-![The Second Look front page, with a box to enter a website, a choice of feedback styles, and six small cartoon creatures](docs/images/front-page.jpg)
+![The Second Look front page, with a welcome, six small cartoon creatures, and the start of four steps that explain how it works](docs/images/front-page.jpg)
 
 ## Who it's for
 
@@ -19,7 +19,7 @@ People building their own website, especially with help from AI, who don't have 
 3. **Read your health check.** Each page is looked at in laptop size and phone size. It opens with a score out of 100 and the three fixes that matter most. A score for each area and everything else it found are one tap away.
 4. **Tick what you want to fix.** The first three are ticked for you. Every suggestion says why it matters, where it is, and how to know it's done.
 5. **Say who your site is for**, if you like. It helps your AI give advice that fits those people.
-6. **Copy one prompt** into your AI, or open each fix and make the change yourself. Then check again to see how your score changed.
+6. **Copy one prompt** into your AI, or choose "Without AI" and copy a to-do list to work through yourself. Then check again to see how your score changed.
 
 ![A health check for a made-up bakery website, scoring 20 out of 100, next to the three fixes to start with](docs/images/health-check.jpg)
 

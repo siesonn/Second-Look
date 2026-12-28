@@ -8,6 +8,7 @@
 - `public/overlap.js`: finds text covered by other things, pictures that cover each other, and text that is out of line.
 - `public/motion.js`: finds movement that works against visitors, and notes which lively touches a page already has.
 - `public/ideas.js`: Ziggy's optional ideas and when each is offered. They are never scored.
+- `public/self.js`: how to make each fix yourself, in plain words, for people who aren't using AI. Every check and idea needs an entry here.
 - `public/crew.js`: drawings of the characters. Their names and jobs are under `AREAS` in `checks.js`.
 - `public/_headers`: the security rules sent with each page.
 - `worker.js`: the small server. It fetches public pages, because a browser isn't allowed to read other websites. It keeps nothing about a check and refuses private addresses. It also takes messages from the contact form, saves them in a private database, and emails the owner a copy if that's set up.
