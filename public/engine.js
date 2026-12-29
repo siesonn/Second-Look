@@ -110,6 +110,8 @@ export function buildCopy(html, pageUrl, css) {
   const doc = parse(html), abs = resolver(doc, pageUrl);
   const facts = {
     autoplay: [], embeds: doc.querySelectorAll('iframe').length, missingCss: 0, effects: /scrollreveal|scrolltrigger|gsap|framer-motion|lottie|data-aos|wow\.min\.js/i.test(html),
+    // Section names that the page's own scripts mention, as in querySelector('a[href="#start"]') or location.hash === '#start'.
+    handled: new Set([...doc.querySelectorAll('script:not([src])')].flatMap((x) => [...x.textContent.matchAll(/["'`=]#([\w-]+)/g)].map((m) => m[1]))),
     // Styles added by JavaScript are lost when a page is saved as HTML.
     lostStyles: [...doc.querySelectorAll('style[data-styled], style[data-emotion], style[data-jss]')].some((s) => !clean(s.textContent)),
   };
@@ -377,7 +379,8 @@ export async function measure(frame, page) {
     // Scripts can make anything clickable without leaving a trace. A hand cursor or a button's class name is a hint, not proof.
     if (trusted) all('body *').slice(0, 5000).forEach((el) => { if (el.matches(acts + ',svg *') || el.hasAttribute('tabindex')) return; const hand = (n) => /^(pointer|zoom-in)$/.test(getComputedStyle(n).cursor); if ((el.matches('.btn,.button') || (hand(el) && !hand(el.parentElement))) && !skip(el) && !apart(el) && !el.closest(acts) && !el.querySelector(acts)) unsure.clicks++; });
   });
-  test('prechecked', () => all('input[type=checkbox][checked]').filter((f) => f.closest('form') || /[$€£]\s?\d|\b(add|subscribe|newsletter|emails?|offers|marketing|agree|consent|insurance|donat\w+|warranty|protection)\b/i.test(clean(f.labels?.[0]?.textContent))).forEach((f) => add('prechecked', f, cut(clean(f.labels?.[0]?.textContent), 90))));
+  // A ticked box that can't be changed says what's included. It isn't a choice made for someone.
+  test('prechecked', () => all('input[type=checkbox][checked]').filter((f) => !f.hasAttribute('disabled')).filter((f) => f.closest('form') || /[$€£]\s?\d|\b(add|subscribe|newsletter|emails?|offers|marketing|agree|consent|insurance|donat\w+|warranty|protection)\b/i.test(clean(f.labels?.[0]?.textContent))).forEach((f) => add('prechecked', f, cut(clean(f.labels?.[0]?.textContent), 90))));
   test('groupLabels', () => { const groups = {}; all('input[type=radio][name]').forEach((r) => (groups[r.name] ||= []).push(r)); Object.values(groups).forEach((g) => { if (g.length > 1 && !g[0].closest('fieldset,[role=radiogroup],[role=group]')) add('groupLabels', g[0]); }); });
   test('longForm', () => all('form').forEach((f) => { const n = fields.filter((x) => f.contains(x) && !/radio|checkbox/.test(x.type)).length; if (n > 6 && !f.querySelector('fieldset,h2,h3,h4,[role=group]')) add('longForm', f, `${n} fields`); }));
   const vague = /^((click|tap|press) here( (for|to see|to get)( the| more| our)? ?(details|info|information|more))?|here|read more|learn more|more|see more|view more|find out more|discover more|more info|more information|more details|info|see details|view details|tap here|details|link|this|go|continue reading)[\s.!…>»→]*$/i;
@@ -431,7 +434,8 @@ export async function measure(frame, page) {
   const menu = menuLinks.map((a) => name(a).toLowerCase()).filter(Boolean);
   const links = [...new Set(all('a[href]').map((a) => abs(a.getAttribute('href'))).filter((h) => h && /^https?:/.test(h) && sameSite(h, page.url)).map((h) => h.split('#')[0]))];
   const linkEls = new Map(); all('a[href]').forEach((a) => { const h = abs(a.getAttribute('href'))?.split('#')[0]; if (h && !linkEls.has(h)) linkEls.set(h, { text: cut(name(a), 60), snippet: snippet(a), rect: shown(a) ? box(a, win) : undefined }); });
-  const contact = !!doc.querySelector('a[href^="mailto:"], a[href^="tel:"], form textarea') || all('a[href]').some((a) => /contact|get in touch|feedback|support|help ?desk|say hello/i.test(name(a) + a.getAttribute('href')));
+  const reach = /contact|get in touch|\bsay[ -](hi|hello|hey)\b|\b(send|leave|drop|shoot) (me|us) (a |an )?(quick )?(message|note|line|email|text)\b|\b(message|email|e-mail|text|call|write to|talk to|ask) (me|us)\b|\breach (out|me|us)\b|\blet[’']?s (talk|chat)\b/i;
+  const contact = !!doc.querySelector('a[href^="mailto:"], a[href^="tel:"], a[href^="sms:"], form textarea') || all('a[href]').some((a) => /feedback|support|help ?desk/i.test(name(a) + a.getAttribute('href'))) || all('a[href],button').some((a) => reach.test(name(a) + ' ' + (a.getAttribute('href') || '')));
 
   // --- looks, desktop ---
   let fonts = [], h1Font = '', shapes = [];
@@ -717,7 +721,7 @@ export async function measure(frame, page) {
     }
     return layers.reduceRight((under, top) => over(top, under), [255, 255, 255, 1]);
   }
-  return { info, jumps, spots, settled: !!page.finished, exact: settled && sure, url: page.url, title, hits, state, menu, links, linkEls, contact, fonts, h1Font, shapes, trusted, unsure, lively, embeds: page.facts.embeds, dark: page.facts.dark };
+  return { info, jumps, spots, handled: page.facts.handled, settled: !!page.finished, exact: settled && sure, url: page.url, title, hits, state, menu, links, linkEls, contact, fonts, h1Font, shapes, trusted, unsure, lively, embeds: page.facts.embeds, dark: page.facts.dark };
 }
 
 async function size(frame, s) {
@@ -779,7 +783,8 @@ export function combine(pages, homeUrl, links) {
   let sure = 0; const unsureJumps = new Set();
   pages.forEach((p) => p.jumps.forEach((j) => {
     const to = pages.find((q) => sameKey(q.url, j.to)); if (!to) return;
-    if (j.ids.some((i) => to.spots.has(i))) sure++; else if (to.settled && !j.acts) { sure++; hits.push({ id: 'lostJump', ...j.hit }); } else unsureJumps.add(p.url);
+    const byScript = j.ids.some((i) => p.handled.has(i) || to.handled.has(i)); // a script on the page looks out for this link, so the click may do something else
+    if (j.ids.some((i) => to.spots.has(i))) sure++; else if (to.settled && !j.acts && !byScript) { sure++; hits.push({ id: 'lostJump', ...j.hit }); } else unsureJumps.add(p.url);
   }));
   set('lostJump', unsureJumps.size ? (sure ? 'part' : 'none') : sure ? 'ran' : 'na', unsureJumps.size ? unsureJumps.size / pages.length : 0);
   const order = Object.keys(CHECKS), groups = new Map();

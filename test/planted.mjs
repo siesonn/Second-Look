@@ -113,6 +113,17 @@ const pages = {
   lateoutline: [html(OK, '<p>Hello there.</p>', '<style>a:focus{outline:none}.keys-in-use a:focus{outline:3px solid #06c}</style>'), [], ['focusHidden']],
   labels: [html(OK, '<ul><li style="font-size:11px">Mix</li><li style="font-size:11px">Prove</li><li style="font-size:11px">Bake</li></ul>'), ['smallLaptop'], ['tinyText']],
   labelsfine: [html(OK, '<span style="font-size:11px">New</span><p style="font-size:14px">This paragraph is a touch small, but a laptop shows it at a size most people can read without any trouble.</p><footer style="font-size:11px"><p>One</p><p>Two</p><p>Three</p><p>Registered in England</p></footer>'), [], ['smallLaptop']],
+  // Bars that stick slide over the words as you scroll, and off them again. One pulled up over a line for good still counts.
+  stickfine: [html(OK, `<div>${'<p style="padding:14px 0">Pick how sweet you would like this drink to be tonight</p>'.repeat(30)}<div style="position:sticky;bottom:0;background:#222;color:#fff;padding:20px">Add to your tab</div></div>`), [], ['covered']],
+  stickstuck: [html(OK, '<p>These words are underneath the bar from the start</p><div style="position:sticky;bottom:0;margin-top:-29px;background:#222;color:#fff;padding:20px">Add to your tab</div><div style="height:1600px"></div>'), ['covered'], []],
+  // Friendly ways of saying "contact". A site with none of them still gets told.
+  sayhi: [html(OK, '<p><a href="/work#say-hi">Send me a message</a></p>').replace(/<a href="mailto.*?<\/a>/, ''), [], ['noContact']],
+  nocontact: [html(OK, '<p><a href="/notes">Send message templates</a></p>').replace(/<a href="mailto.*?<\/a>/, ''), ['noContact'], []],
+  // A ticked box nobody can change says what's included.
+  included: [html(OK, '<form><label><input type="checkbox" checked disabled> Orange bitters, already in it</label></form>'), [], ['prechecked']],
+  // The page's own script picks up this link. The other one goes nowhere.
+  jumpscript: [html(OK, `<p><a href="#start">Quiz</a></p><script>document.querySelector('a[href="#start"]').onclick = go</script>`), [], ['lostJump']],
+  jumpother: [html(OK, `<p><a href="#prices">See our prices</a></p><script>document.querySelector('a[href="#start"]')</script>`), ['lostJump'], []],
   // The page as it arrives has tiny text that its own scripts put right, and the finished version can't be opened.
   redrawn: [html(OK, '<div id="__next"><p style="font-size:10px">These words are only this small until the page has finished loading in full.</p></div><script>go()</script>'), [], ['tinyText', 'smallLaptop', 'manyFonts']],
   timer: [html(OK, '<section><h2>Spring sale ends soon</h2><div class="cd"><div><b>02</b><span>Hours</span></div><div><b>14</b><span>Minutes</span></div><div><b>09</b><span>Seconds</span></div></div></section>'), ['pressure'], []],

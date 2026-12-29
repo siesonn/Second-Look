@@ -25,8 +25,19 @@ function placer(win, scripted) {
   return place;
 }
 
+/**
+ * Runs `work` with everything that sticks while you scroll put back in its own place on the page. A bar that sticks to an
+ * edge of the screen slides over whatever is passing, so what it covers depends on where we happened to scroll to.
+ */
+function unstuck(doc, win, work) {
+  const bars = [...doc.querySelectorAll('body *')].filter((el) => win.getComputedStyle(el).position === 'sticky').map((el) => [el, el.getAttribute('style')]);
+  bars.forEach(([el]) => { el.style.setProperty('position', 'relative', 'important'); el.style.setProperty('inset', 'auto', 'important'); });
+  try { return work(); } finally { bars.forEach(([el, was]) => (was === null ? el.removeAttribute('style') : el.setAttribute('style', was))); }
+}
+
 /** Returns [{ el, by, sev, part }]: `el` is the text that can't be read properly, `by` is what is in the way. */
-export function overlaps(doc, win, screen, { texts, shown, rgba, clean, scripted }) {
+export const overlaps = (doc, win, screen, tools) => unstuck(doc, win, () => findOverlaps(doc, win, screen, tools));
+function findOverlaps(doc, win, screen, { texts, shown, rgba, clean, scripted }) {
   const found = [], place = placer(win, scripted); let at = -1; // `at`: how far down we've scrolled
   const css = (el) => win.getComputedStyle(el);
 
@@ -128,7 +139,8 @@ export function overlaps(doc, win, screen, { texts, shown, rgba, clean, scripted
 }
 
 /** Pictures that cover part of another picture. Returns [{ el, by }]. Large ones that work as a backdrop are left alone. */
-export function pictures(doc, win, screen, { shown, rgba, clean }) {
+export const pictures = (doc, win, screen, tools) => unstuck(doc, win, () => findPictures(doc, win, screen, tools));
+function findPictures(doc, win, screen, { shown, rgba, clean }) {
   const place = placer(win, false), out = [];
   const pics = [...doc.querySelectorAll('img,div,span,a,figure')].filter((el) => (el.localName === 'img' || (!clean(el.textContent) && /url\((?!["']?data:)/.test(win.getComputedStyle(el).backgroundImage))) && shown(el) && !el.closest('[aria-hidden=true]') && place(el) && !place(el).fixed).map((el) => { const r = el.getBoundingClientRect(); return { el, left: r.left, right: r.right, top: r.top + win.scrollY, bottom: r.bottom + win.scrollY, w: r.width, h: r.height }; }).filter((p) => p.w > 40 && p.h > 30 && p.w < screen.w * 0.6 && p.right > 0 && p.left < screen.w);
   for (let i = 0; i < pics.length; i++) for (let j = i + 1; j < pics.length; j++) {
