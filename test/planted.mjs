@@ -33,6 +33,7 @@ async function saved(words) {
   await q.evaluate((w) => { const a = document.createElement('a'); a.href = '/visit'; a.innerHTML = '<div></div>'; const i = document.createElement('a'); i.href = '/visit'; i.textContent = w; const p = document.createElement('p'); p.append(i); a.firstChild.append(p); document.getElementById('spot').append(a); }, words);
   await q.evaluate(settle); const h = await q.content(); await q.close(); return h;
 }
+const FLOAT = '<div style="position:fixed;top:630px;left:120px;background:#222;color:#fff;padding:14px 20px">1 2 3 4</div>';
 const pages = {
   locked: [html('width=1280', '<p>Hello there.</p>'), ['noViewport'], []],
   starter: [html(OK, "<p>I'm a paragraph. <b>Click here</b> to add your own text and edit me.</p>"), ['lorem'], []],
@@ -55,6 +56,9 @@ const pages = {
   crash: [html(OK, '<div style="position:absolute;left:8px;top:40px;font-size:40px">Rosa Lee</div><h2 style="font-size:32px;margin-top:-20px">Baked fresh today in the village</h2>'), ['covered'], []],
   button: [html(OK, '<p>Order by noon and pick it up by five</p><a href="/order" style="position:absolute;left:60px;margin-top:-46px;background:#222;color:#fff;padding:8px 14px">Order</a>'), ['covered'], []],
   fixedhead: [html(OK, '<p>Hello there.</p>', '<style>header{position:fixed;top:0;left:0;right:0;background:#fff;height:60px}header+main h1{margin:34px 0 0;font-size:40px}</style>'), ['covered'], []],
+  // A floating menu low on the screen moves off a line as soon as the page scrolls. With nothing to scroll, the line stays covered.
+  floatfine: [html(OK, `<p style="position:absolute;top:640px;left:20px;width:500px">These words start out under the menu that floats over the page</p>${FLOAT}<div style="height:1600px"></div>`), [], ['covered']],
+  floatstuck: [html(OK, `<p style="position:absolute;top:640px;left:20px;width:500px">These words start out under the menu that floats over the page</p>${FLOAT}`), ['covered'], []],
   phonecrash: [html(OK, '<div style="position:relative;height:90px"><b style="position:absolute;left:0;top:0;font-size:24px">Rosa’s Bakery</b><i style="position:absolute;right:0;top:0;font-size:24px">Open until five today</i></div>'), ['covered'], []],
   layered: [html(OK, `<div style="position:relative;height:120px"><span style="position:absolute;font-size:90px;opacity:.08">BREAD</span><h2 style="position:absolute;top:30px">Our bread</h2></div>
     <div style="position:relative;height:60px"><p style="position:absolute">First thing we say</p><p style="position:absolute;opacity:0">Second thing we say</p></div>
