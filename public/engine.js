@@ -332,6 +332,7 @@ export async function measure(frame, page) {
   const test = (id, fn, applies = true) => { try { fn(); if (state[id] !== 'ran') state[id] = applies ? 'ran' : 'na'; } catch (e) { delete state[id]; console.warn('check failed', id, e); } };
   let doc = frame.contentDocument, win = frame.contentWindow; const all = (s) => [...doc.querySelectorAll(s)];
   const reported = new Set(), spotted = new Set(); // color pairs, and text on photos, already found at laptop size
+  const empties = new Map(); // the empty color of the laptop page, and of the phone page if that's another one
   const drift = new Map(); let tint = []; // see-through layers between the text and the photo that behind() last found
   const trusted = !page.facts.missingCss && !page.facts.lostStyles; // can we trust how it looks?
   const settled = page.finished || !page.redraws; // can we trust its fonts and text sizes?
@@ -753,7 +754,14 @@ export async function measure(frame, page) {
       if (c.backgroundImage !== 'none' || c.borderImageSource !== 'none' || painted(s, c)) return 'image';
       const b = rgba(c.backgroundColor); if (b[3] > 0) layers.push(b); if (b[3] > 0.99) break;
     }
-    return layers.reduceRight((under, top) => over(top, under), [255, 255, 255, 1]);
+    return layers.reduceRight((under, top) => over(top, under), blank());
+  }
+  /** The color of an empty page: white, or near-black on a site that says it is always dark. */
+  function blank() {
+    if (empties.has(doc)) return empties.get(doc);
+    const d = doc.createElement('i'); d.style.cssText = 'background:Canvas!important;display:none!important'; doc.documentElement.append(d);
+    const c = win.matchMedia('(forced-colors: active)').matches ? null : rgba(win.getComputedStyle(d).backgroundColor); d.remove(); // forced colors are the visitor's own, not the site's
+    empties.set(doc, c?.[3] === 1 ? c : [255, 255, 255, 1]); return empties.get(doc);
   }
   return { info, jumps, spots, handled: page.facts.handled, settled: !!page.finished, exact: settled && sure, url: page.url, title, hits, state, menu, links, linkEls, contact, fonts, h1Font, shapes, trusted, unsure, lively, embeds: page.facts.embeds, dark: page.facts.dark };
 }
