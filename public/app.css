@@ -211,7 +211,7 @@ textarea{width:100%;font:15px/1.55 ui-monospace,Menlo,Consolas,monospace;padding
 .send{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}.send .err{flex:1 1 260px}.foot .sent{font-weight:600}.sent:empty{display:none}
 @media(max-width:760px){.ask-grid{grid-template-columns:1fr}}
 /* The report opens with the score and the first few fixes. Everything else waits behind a door. */
-.opening{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px 44px;align-items:start}.opening.alone{align-items:center}
+.opening{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px 44px;align-items:start}.opening.alone{align-items:center}.opening:has(>.scorecard[hidden]){grid-template-columns:minmax(0,1fr)}.kept:not([hidden]){display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:16px;font-weight:600}
 .scorecard{display:grid;justify-items:center;gap:14px;padding:30px 26px;border-radius:28px;color:#fff;text-align:center;background:radial-gradient(120% 160% at 0% 0%,#5b3bd0 0%,#3a2196 48%,#23135f 100%)}.band .scorecard p{margin:0;text-wrap:balance}.scorecard #dial-then{font-size:20px}.scorecard #covered,.scorecard #since{font-size:16px;font-weight:400}
 .first{margin-top:18px;padding:4px 28px;border-radius:var(--r);background:#fff;box-shadow:var(--lift)}.first .item{padding:20px 0}.first .item:last-child{border:0}.band .first p{margin-top:0}.band .first .say{max-width:none}.first details{margin-top:4px}.first .item .how{margin-bottom:8px}
 .item .at{margin-bottom:6px}.item .at b{font-weight:600;color:var(--c)}.item details{margin-top:4px}

@@ -21,6 +21,7 @@ They need Playwright installed globally (`npm install -g playwright`, then `npx 
 
 - `node test/run.mjs`: the whole flow, against the made-up websites in `test/sites/`.
 - `node test/offer.mjs`: the 3-page limit, and the $15 offer and its totals.
+- `node test/keep.mjs`: a check that can't read any page keeps the last good report, and the score is read out with the report's heading.
 - `node test/adding.mjs`: adding a page that is already listed, and links to things inside an AI tool.
 - `node test/planted.mjs`: wording rules, phone settings, and small pages with one planted problem each. A careful version of the same page must not be flagged.
 

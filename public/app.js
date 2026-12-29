@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 const pretty = (u) => { const x = new URL(u); return x.hostname.replace(/^www\./, '') + (x.pathname === '/' ? '' : decodeURI(x.pathname).replace(/\/$/, '')); };
-const RULES = 8; // raise this when a change to the checks or the scoring would move people's scores, so old and new ones aren't compared
+const RULES = 9; // raise this when a change to the checks or the scoring would move people's scores, so old and new ones aren't compared
 // A free check covers MAX_PAGES pages. While that is no more than CLOSELY, every check is a full check. OFFER_PAGES is what the paid offer would cover.
 const MAX_PAGES = 3, OFFER_PAGES = 20, CLOSELY = 3, LISTED = 200, SITEMAPS = 12, MANY = 5, TOP = 3;
 const number = (n) => n.toLocaleString('en');
@@ -193,7 +193,7 @@ const sample = () => ($('sample').innerHTML = `<div><b>${esc(VOICES[voice].name)
 const saved = (k) => { try { return JSON.parse(store.get(k)); } catch { return null; } };
 const savePages = () => store.set('sl-pages', JSON.stringify({ home, found, total, more, note: $('pick-note').textContent }));
 function saveReport() {
-  if (!report?.id) return; // the preview's saved results have no id
+  if (!report?.id || !report.pages.length) return; // the preview's saved results have no id, and a check that couldn't read anything mustn't replace a good report
   const put = (r) => { try { localStorage.setItem('sl-report', JSON.stringify({ at: r.id, report: r, picks: [...picks], liked: [...liked], judge: [...judge] })); return true; } catch { return false; } };
   // Very large reports may not fit, so keep fewer examples of each problem.
   if (!put(report) && !put({ ...report, findings: report.findings.map((f) => ({ ...f, hits: f.hits.slice(0, 40) })) })) try { localStorage.removeItem('sl-report'); } catch {}
@@ -223,11 +223,14 @@ function returnTo(at) {
   let last; const go = () => { const x = document.querySelectorAll(PLACES)[p.i]; scrollTo({ top: x ? x.getBoundingClientRect().top + scrollY - p.by : p.i < 0 ? p.by : 0, behavior: 'instant' }); last = scrollY; };
   requestAnimationFrame(() => { go(); document.fonts?.ready.then(() => Math.abs(scrollY - last) < 2 && go()); });
 }
+/** The report kept on this device, if it has anything in it. */
+const goodSaved = () => { const s = saved('sl-report'); return s?.report?.pages?.length ? s : null; };
 function offerLast() {
-  const s = saved('sl-report'); $('last').hidden = !s?.report; if (!s?.report) return;
+  const s = goodSaved(); $('last').hidden = !s; if (!s) return;
   $('last').querySelector('span').innerHTML = `Your last report: ${esc(pretty(s.report.home))}<span class="wide">, ${new Date(s.at).toLocaleDateString('en', { month: 'long', day: 'numeric' })}</span>`;
 }
 $('last-open').onclick = () => { const s = saved('sl-report'); if (!s) return offerLast(); run++; openSaved(s); if (found.length) step('pick'); step('report', false, s.at); };
+$('kept-open').onclick = () => { const s = goodSaved(); if (!s) return ($('kept').hidden = true); run++; openSaved(s); step('report', true, s.at); };
 $('forget').onclick = () => { ['sl-report', 'sl-pages', 'sl-url', 'sl-voice', 'sl-how', 'sl-whom', 'sl-offer'].forEach((k) => { try { localStorage.removeItem(k); } catch {} }); try { sessionStorage.removeItem('sl-place'); } catch {} $('url').value = ''; offerLast(); $('forgot').textContent = 'Deleted from this browser.' + (report ? ' The report on screen stays until you leave it.' : ''); if (report) delete report.id; };
 
 // ---- the offer to check more pages ----
@@ -386,7 +389,7 @@ function compare(was, now) {
   const a = ids(was), b = ids(now); return { score: score(was), fixed: a.filter((x) => !b.includes(x)), fresh: b.filter((x) => !a.includes(x)) };
 }
 async function check(fromReport) {
-  const earlier = report?.id ? report : saved('sl-report')?.report; // to say what got better
+  const earlier = report?.id && report.pages.length ? report : goodSaved()?.report; // to say what got better
   const list = found.filter((f) => f.on), pages = [], skipped = []; let unfinished = 0; const steps = list.length + 1, fresh = new Map(), marks = new Map(), me = ++run, id = Date.now(); savePages(); step('report', fromReport, id);
   show('busy'); $('bar').value = 0;
   const frame = E.makeFrame($('stage'), E.DESKTOP);
@@ -430,7 +433,7 @@ async function check(fromReport) {
   }
   if (me !== run) return;
   marks.forEach((v, f) => (f.done = v)); // only once the report is ready, so nothing is marked without results
-  copies.clear(); fresh.forEach((v, k) => copies.set(k, v));
+  if (pages.length) copies.clear(); fresh.forEach((v, k) => copies.set(k, v));
   const { findings, good, checks, ideas, jumps } = E.combine(pages, home, { dead, unsure, tested, untested: links.length - tested });
   report = {
     id, rules: RULES, home, asked: list.map((f) => f.url), findings, good, checks, ideas, skipped, total: Math.max(total, found.length), more, pages: pages.map((p) => ({ url: p.url, title: p.title })),
@@ -451,7 +454,11 @@ function draw(chosen, ideas) {
   const w = saved('sl-whom'); if (w?.home === report.home) $('whom').value = w.text; else if (whomHome !== report.home) $('whom').value = ''; whomHome = report.home;
   liked = ideas || new Set(); drawIdeas(); show('report');
   const top = topFixes(), rest = findings.filter((f) => !top.includes(f)), by = (p) => rest.filter((f) => CHECKS[f.id].pri === p), few = top.length === 1 ? 'this fix' : `these ${top.length} fixes`;
-  $('h-report').textContent = !pages.length ? 'We couldn’t check this site' : top.length ? `Start with ${few}` : findings.length ? 'Nothing you have to fix' : scores(findings, pages.length, undefined, report.checks).all === null ? 'We could only check part of this site' : report.limits.faint?.length ? `${plural(report.limits.faint.length, 'thing')} to look at yourself` : `No problems found on ${pages.length === 1 ? 'this page' : `these ${pages.length} pages`}, in what we could measure`;
+  const kept = !pages.length && report.id ? goodSaved() : null, same = kept?.report.home === report.home, all = pages.length ? scores(findings, pages.length, undefined, report.checks).all : null;
+  $('kept').hidden = !kept; if (kept) $('kept').querySelector('span').textContent = `Your last report${same ? '' : ` for ${pretty(kept.report.home)}`} is still here.`;
+  $('h-report').textContent = !pages.length ? `We couldn’t check ${!same ? 'this site' : skipped.length === 1 ? 'this page' : 'these pages'}` : top.length ? `Start with ${few}` : findings.length ? 'Nothing you have to fix' : scores(findings, pages.length, undefined, report.checks).all === null ? 'We could only check part of this site' : report.limits.faint?.length ? `${plural(report.limits.faint.length, 'thing')} to look at yourself` : `No problems found on ${pages.length === 1 ? 'this page' : `these ${pages.length} pages`}, in what we could measure`;
+  // The score comes before this heading on the page, so people who listen from here on would miss it.
+  if (pages.length) $('h-report').insertAdjacentHTML('afterbegin', `<span class="sr">${all === null ? 'There’s no overall score this time.' : `Your score is ${all} out of 100, ${zone(all).name}.`} </span>`);
   const whys = pages.length ? [] : [...new Set(skipped.map((s) => s.why.replace(/ Nothing on it was judged\.$/, '')))], none = skipped.length === 1 ? 'We couldn’t read the page you picked, so nothing was checked.' : `We couldn’t read any of the ${skipped.length} pages you picked, so nothing was checked.`; // when nothing could be read, say why right away
   $('sum').innerHTML = !pages.length ? esc(`${none}${whys.length === 1 ? ' ' + whys[0] : ''}`) : `We checked ${plural(pages.length, 'page')} on ${esc(pretty(report.home))} as a laptop, a tablet and a phone.${skipped.length ? ` ${plural(skipped.length, 'page')} couldn’t be checked.` : ''}${top.length ? ` ${top.length === 1 ? 'This one matters' : 'These matter'} most, and ${top.length === 1 ? 'it’s' : 'they’re'} ticked for your <span data-word="out"></span>.${rest.length ? ' The rest is below for when you’re ready.' : ''}` : ''}`;
   $('whys').hidden = whys.length < 2; $('whys').innerHTML = whys.map((w) => `<li><b>${esc(skipped.filter((s) => s.why.startsWith(w)).slice(0, 3).map((s) => pretty(s.url)).join(', '))}</b>: ${esc(w)}</li>`).join('');
@@ -586,7 +593,7 @@ function update() {
   $('fix-list').innerHTML = mine.map((f) => `<li><span>${esc(CHECKS[f.id].title)}</span><button type="button" data-drop="${f.id}" aria-label="Remove: ${esc(CHECKS[f.id].title)}">Remove</button></li>`).join('')
     + ideas.map(({ id }) => `<li><span>${esc(IDEAS[id].title)} <small>Idea</small></span><button type="button" data-drop="idea:${id}" aria-label="Remove: ${esc(IDEAS[id].title)}">Remove</button></li>`).join('');
   $('fix-many').hidden = mine.length <= MANY; $('fix-none').hidden = !!(mine.length + ideas.length);
-  $('fix-none').innerHTML = first ? `No fixes yet. Tick a suggestion and it appears here and ${word('on')}. <a href="#${first}">Go to the suggestions</a>` : report.pages.length ? `This check found nothing to fix, so your ${word('out')} only has the questions below.` : `We couldn’t read your site, so there are no fixes to list. ${word('Out')} only has the questions below.`;
+  $('fix-none').innerHTML = first ? `No fixes yet. Tick a suggestion and it appears here and ${word('on')}. <a href="#${first}">Go to the suggestions</a>` : report.pages.length ? `This check found nothing to fix, so your ${word('out')} only has the questions below.` : `We couldn’t read ${$('kept').hidden ? 'your site' : 'anything this time'}, so there are no fixes to list. ${word('Out')} only has the questions below.`;
 }
 let copiedText = '', quiet;
 /** A short message by the count at the bottom, read aloud by screen readers. */
@@ -604,7 +611,8 @@ function track() {
   const now = scores(findings, pages.length, undefined, report.checks), then = scores(findings, pages.length, picks, report.checks), z = now.all === null ? { id: 'unscored', name: 'No score' } : zone(now.all);
   $('dial').className = 'dial ' + z.id; $('dial').style.setProperty('--n', now.all ?? 0); $('dial').style.setProperty('--t', then.all ?? 0);
   $('dial-n').textContent = now.all ?? '–'; $('dial').querySelector('.sr').hidden = now.all === null; $('dial-z').textContent = z.name;
-  $('dial-then').textContent = now.all === null ? 'Too much couldn’t be checked to give an overall score.' : then.all > now.all ? `Your picked fixes would take it to ${then.all}.` : '';
+  $('dial-then').textContent = now.all === null ? 'Too much couldn’t be checked to give an overall score.' : '';
+  if (then.all > now.all) $('dial-then').innerHTML = `Your picked fixes would take it <span class="sr">from ${now.all} </span>to ${then.all}.`;
   for (const [k, a] of Object.entries(AREAS)) {
     const li = $('a-' + k); li.querySelector('.meter').hidden = now[k] === null;
     if (now[k] === null) { const found = findings.filter((f) => a.checks.includes(f.id)).length, some = k === 'match' && pages.length > 1 && (found || report.checks?.navChanges?.state === 'ran'); li.className = 'unknown'; li.querySelector('.read span').textContent = some ? 'No score' : 'Not checked'; li.querySelector('small').textContent = some ? `${found ? `${plural(found, 'thing')} to look at below. We` : 'We compared your menus, but we'} couldn’t compare everything, so this isn’t part of your score.` : `${k === 'match' && pages.length < 2 ? 'Check two or more pages to compare them.' : k === 'match' && !report.limits.untrusted.length ? 'These pages had no shared menu or headings to compare.' : 'We couldn’t load enough of the page to judge this.'} It isn’t part of your score.`; continue; }
