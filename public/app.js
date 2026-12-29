@@ -30,10 +30,15 @@ const REASONS = {
   address: 'That doesn’t look like a public website address. Check the spelling, for example yoursite.com.',
   unreachable: 'We couldn’t reach that website. Check the spelling, and that the site opens in your browser.',
   timeout: 'The website took too long to answer. Try again in a minute.',
+  claude: 'We can’t check a page that’s inside Claude. That link opens Claude’s own page with yours in a frame, so the score would be Claude’s, not yours. Put your page online at its own web address, then check that one. Claude can tell you how.',
   type: 'That address isn’t a web page. Enter the page’s own address, not a file.',
   busy: 'That’s a lot of checks in a short time. Wait a minute, then try again.',
   redirects: 'That address keeps sending us somewhere else, so we couldn’t open it.',
 };
+/** Is this a link to something inside Claude, such as an artifact? Its page holds the person's work in a frame we can't read. */
+const insideClaude = (raw) => { try { return /^(www\.)?claude\.(ai|site)$/i.test(new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw).hostname); } catch { return false; } };
+/** Says so while the address is being entered, and takes it back once the address changes. */
+function warnOfClaude(box, note) { $(box).addEventListener('input', () => { const it = insideClaude($(box).value.trim()), said = $(note).textContent === REASONS.claude; if (it !== said) { $(note).textContent = it ? REASONS.claude : ''; $(box).setAttribute('aria-invalid', String(it)); } }); }
 const reason = (code) => REASONS[code] || (/^status-(401|403|429|503)$/.test(code) ? 'The website refused the request. Some sites block automated visits or need a login.' : /^status-404$/.test(code) ? 'That page doesn’t exist on the site (error 404).' : /^status-/.test(code) ? `The website answered with an error (${code.slice(7)}).` : 'Something went wrong while opening that page. Try again.');
 async function ask(path) {
   let r; try { r = await fetch(path); } catch { throw new Error('unreachable'); }
@@ -242,12 +247,14 @@ $('hello').onsubmit = async (e) => {
 };
 
 // ---- 1. home page ----
+warnOfClaude('url', 'url-err');
 $('ask').addEventListener('submit', async (e) => {
   e.preventDefault();
   const btn = e.submitter || $('ask').querySelector('.go'), raw = $('url').value.trim();
   const err = (m) => { $('url-err').textContent = m; $('url').setAttribute('aria-invalid', String(!!m)); if (m) $('url').focus(); };
   err('');
   if (!raw) return err('Enter your website’s address first.');
+  if (insideClaude(raw)) return err(REASONS.claude);
   let url; try { url = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw).href; } catch { return err(REASONS.address); }
   btn.disabled = true; btn.textContent = 'Looking for pages…'; startFresh();
   try {
@@ -264,7 +271,7 @@ $('ask').addEventListener('submit', async (e) => {
     $('pick-note').textContent = p.empty ? 'This site builds its pages with JavaScript, and we couldn’t load the finished version. You can still add pages by address, but they may not be checkable.'
       : found.length === 1 ? 'We only found the home page. If your site has more, add them below.'
         : `We found ${more ? 'more than ' : ''}${number(total)} pages from your menu, links and site map${total > LISTED ? `, and list the first ${LISTED} here` : ''}. ${found.length > CLOSELY ? `The first ${CLOSELY} are picked. ` : ''}Similar pages usually share the same problems, so one of each kind is enough.`;
-    report = null; drawPages(); step('pick'); savePages(); show('pick');
+    report = null; $('add-err').textContent = $('add-note').textContent = ''; drawPages(); step('pick'); savePages(); show('pick');
   } catch (x) { err(reason(x.message)); }
   btn.disabled = false; btn.textContent = 'Find my pages';
 });
@@ -316,13 +323,20 @@ document.querySelectorAll('[data-recheck]').forEach((b) => (b.onclick = () => {
   asked.forEach((u) => { if (!found.some((f) => E.sameKey(f.url, u))) found.push({ url: u, label: '', where: 'you' }); });
   total = Math.max(total, found.length); found.forEach((f) => (f.on = asked.some((u) => E.sameKey(f.url, u)))); drawPages(); check(true);
 }));
+warnOfClaude('more', 'add-err');
 $('add').onsubmit = (e) => {
-  e.preventDefault(); const raw = $('more').value.trim(); $('add-err').textContent = '';
+  e.preventDefault(); const raw = $('more').value.trim(); $('add-err').textContent = $('add-note').textContent = '';
+  const claude = insideClaude(raw); $('more').setAttribute('aria-invalid', String(claude)); if (claude) return ($('add-err').textContent = REASONS.claude);
   let u; try { u = new URL(/^https?:/i.test(raw) ? raw : raw.startsWith('/') ? raw : raw.includes('.') && !raw.includes(' ') ? 'https://' + raw : '/' + raw, home); } catch {}
   if (!raw || !u) return ($('add-err').textContent = 'Enter the page’s address, such as /about.');
   if (u.hostname.replace(/^www\./, '') !== new URL(home).hostname.replace(/^www\./, '')) return ($('add-err').textContent = `That’s a different website. Add pages from ${pretty(home)}.`);
   const old = found.find((f) => E.sameKey(f.url, u.href));
-  if (old) old.on = true; else total++, found.push({ url: E.normalize(u.href), label: '', where: 'you', on: true });
+  if (old) {
+    const n = found.indexOf(old), tail = u.hash ? '#' : u.search ? '?' : ''; // the list keeps one entry for a page, whatever follows a # or ?
+    $('add-note').textContent = `${old.on ? `That page is already picked. It’s number ${n + 1} on your list.` : `That page was already on your list, so we picked it for you. It’s number ${n + 1}.`}${tail ? ` The part after the ${tail} doesn’t make it a separate page. We check the page as it first opens.` : ''}`;
+    old.on = true; $('more').value = ''; drawPages(); return scrollToPage(n);
+  }
+  total++; found.push({ url: E.normalize(u.href), label: '', where: 'you', on: true });
   $('more').value = ''; drawPages(); $('pages').lastElementChild.scrollIntoView({ block: 'nearest' });
 };
 
