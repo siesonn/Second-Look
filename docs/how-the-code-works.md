@@ -4,7 +4,7 @@
 
 - `public/index.html`, `app.css`, `app.js`: the screens and the prompt.
 - `public/checks.js`: every suggestion, with its priority, four feedback styles, reason and fix, plus the scoring. Edit wording here.
-- `public/engine.js`: finds pages and measures a script-free copy of each one, at laptop and phone width, in the visitor's browser.
+- `public/engine.js`: finds pages and measures a script-free copy of each one, at laptop, tablet and phone width, in the visitor's browser.
 - `public/overlap.js`: finds text covered by other things, pictures that cover each other, and text that is out of line.
 - `public/motion.js`: finds movement that works against visitors, and notes which lively touches a page already has.
 - `public/ideas.js`: Ziggy's optional ideas and when each is offered. They are never scored.
@@ -21,7 +21,7 @@ They need Playwright installed globally (`npm install -g playwright`, then `npx 
 
 - `node test/run.mjs`: the whole flow, against the made-up websites in `test/sites/`.
 - `node test/offer.mjs`: the 3-page limit, and the $15 offer and its totals.
-- `node test/adding.mjs`: adding a page that is already listed, and links to things inside Claude.
+- `node test/adding.mjs`: adding a page that is already listed, and links to things inside an AI tool.
 - `node test/planted.mjs`: wording rules, phone settings, and small pages with one planted problem each. A careful version of the same page must not be flagged.
 
 ## Choices worth knowing
@@ -30,6 +30,8 @@ They need Playwright installed globally (`npm install -g playwright`, then `npx 
 - **The $15 offer is a test.** Nothing is for sale yet. The button says "Coming soon", and `offer()` in `worker.js` adds to a daily total of how often the offer is seen and clicked. Nothing about the visitor or their website is sent or kept.
 - **Page finding.** Up to 200 pages are listed, from links and the site map.
 - **Missing scores.** An area shows no score when under 70% of it could be measured. There's no overall score when under 80% of everything could be.
+- **Tablet size.** The laptop copy is laid out again at 820px, so it opens nothing extra. When a site sends phones a different page, the report says to look on a tablet instead of guessing.
+- **AI tools.** `AIS` in `public/app.js` lists the tools whose links can’t be checked, and where each one puts finished sites online. Add new tools there.
 - **Phone version.** Pages are also requested the way a phone would, because some website builders send phones a different page.
 - **Nearly invisible text** (under 1.2 to 1) is named but not scored, because it could be hidden on purpose.
 - **Lines that touch.** Two lines count as running into each other only when their real letters do. `letters()` in `overlap.js` measures each word.
