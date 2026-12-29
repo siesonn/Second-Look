@@ -105,13 +105,16 @@ export function overlaps(doc, win, screen, { texts, shown, rgba, clean, scripted
     add(hurt.el, by.el, h / low < 0.4 && part < 0.3 ? 0.5 : hurt.el.closest('h1,h2') || part > 0.4 ? 1 : 0.7, part);
   }
   // 2. A solid button, box or photo over part of a line.
+  /** Something that stays put lower on the screen, such as a floating menu, only covers a line until the page is scrolled a little. */
+  const furthest = doc.documentElement.scrollHeight - win.innerHeight;
+  const passing = (el, l) => { while (el && css(el).position !== 'fixed') el = el.parentElement; const t = el ? el.getBoundingClientRect().top : 0; return t > screen.h * 0.3 && l.bottom - t < furthest; };
   for (const l of lines) {
     if (l.at.fixed || l.right - l.left < 14) continue;
     const from = Math.max(l.left, 1), to = Math.min(l.right, screen.w - 1), n = Math.min(24, Math.max(6, Math.round((to - from) / 8))), over = new Map(); let seen = 0, covered = 0, bar = false;
     for (let k = 0; k < 2 * n; k++) {
       const s = stackAt(from + ((k % n + 0.5) * (to - from)) / n, l.top + (l.bottom - l.top) * (k < n ? 0.2 : 0.8)), i = spot(s, l.el); if (i < 0) continue;
       const top = s.slice(0, i).find((q) => !related(q, l.el) && solid(q)); if (!top) { seen++; continue; }
-      if (!place(top) || (place(top).fixed && at > 0)) { seen++; continue; }
+      if (!place(top) || (place(top).fixed && (at > 0 || passing(top, l)))) { seen++; continue; }
       covered++; bar ||= place(top).fixed; const by = top.closest('a[href],button,[role=button]') || top; over.set(by, (over.get(by) || 0) + 1);
     }
     const part = covered / (2 * n); if (!covered || part < 0.08 || covered * (to - from) / n / 2 < 6) continue;
