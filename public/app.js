@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 const pretty = (u) => { const x = new URL(u); return x.hostname.replace(/^www\./, '') + (x.pathname === '/' ? '' : decodeURI(x.pathname).replace(/\/$/, '')); };
-const RULES = 7; // raise this when a change to the checks or the scoring would move people's scores, so old and new ones aren't compared
+const RULES = 8; // raise this when a change to the checks or the scoring would move people's scores, so old and new ones aren't compared
 // A free check covers MAX_PAGES pages. While that is no more than CLOSELY, every check is a full check. OFFER_PAGES is what the paid offer would cover.
 const MAX_PAGES = 3, OFFER_PAGES = 20, CLOSELY = 3, LISTED = 200, SITEMAPS = 12, MANY = 5, TOP = 3;
 const number = (n) => n.toLocaleString('en');
@@ -30,15 +30,42 @@ const REASONS = {
   address: 'That doesn’t look like a public website address. Check the spelling, for example yoursite.com.',
   unreachable: 'We couldn’t reach that website. Check the spelling, and that the site opens in your browser.',
   timeout: 'The website took too long to answer. Try again in a minute.',
-  claude: 'We can’t check a page that’s inside Claude. That link opens Claude’s own page with yours in a frame, so the score would be Claude’s, not yours. Put your page online at its own web address, then check that one. Claude can tell you how.',
   type: 'That address isn’t a web page. Enter the page’s own address, not a file.',
   busy: 'That’s a lot of checks in a short time. Wait a minute, then try again.',
   redirects: 'That address keeps sending us somewhere else, so we couldn’t open it.',
 };
-/** Is this a link to something inside Claude, such as an artifact? Its page holds the person's work in a frame we can't read. */
-const insideClaude = (raw) => { try { return /^(www\.)?claude\.(ai|site)$/i.test(new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw).hostname); } catch { return false; } };
+// AI tools: name, links that open inside the tool (its own page, with the person's work in a frame or behind a sign-in), and where it puts sites online.
+// A site that's online gets checked like any other, unless the tool sends us to its own pages to sign in.
+const AIS = [
+  ['Claude', /^claude\.(ai|site)\//],
+  ['ChatGPT', /^(chatgpt\.com|chat\.openai\.com)\//, /\.chatgpt\.site$/, /(^|\.)(chatgpt|openai)\.com$/],
+  ['Gemini', /^(gemini\.google\.com\/|g\.co\/gemini\/)/],
+  ['Google AI Studio', /^(aistudio\.google\.com\/|ai\.studio\/.)/, /\.ai\.studio$/, /^(accounts|aistudio)\.google\.com$/],
+  ['Copilot', /^copilot\.microsoft\.com\//],
+  ['Perplexity', /^perplexity\.ai\//],
+  ['Grok', /^grok\.com\//],
+  ['DeepSeek', /^chat\.deepseek\.com\//],
+  ['Manus', /^manus\.im\/share\//],
+  ['Lovable', /^lovable\.dev\/projects\//, /\.(lovable\.app|lovableproject\.com)$/, /(^|\.)lovable\.dev$/],
+  ['v0', /^v0\.(app|dev)\/chat\//, /\.vusercontent\.net$/, /^(v0\.(app|dev)|vercel\.com)$/],
+  ['Bolt', /^bolt\.new\/~\//, /\.bolt\.host$/, /^bolt\.new$/],
+  ['Replit', /^replit\.com\/@/, /\.replit\.(dev|app)$/, /^replit\.com$/],
+  ['Base44', /^app\.base44\.com\//, /\.base44\.app$/, /(^|\.)base44\.com$/],
+  ['Figma Make', /^figma\.com\/make\//],
+];
+const partsOf = (raw) => { try { const u = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw); return { host: u.hostname.replace(/^www\./, ''), path: u.pathname }; } catch { return { host: '', path: '' }; } };
+/** The message for a link that opens inside an AI tool, or nothing. */
+function insideAI(raw) {
+  const { host, path } = partsOf(raw), ai = AIS.find(([, inside]) => inside.test(host + path));
+  return ai ? `It looks like that link opens inside ${ai[0]}, so we can’t check it. We’d see ${ai[0]}’s own page instead of yours, and the score would be wrong. Put your page online at its own web address, then check that one. ${ai[0]} can tell you how.` : '';
+}
+/** The message for a site an AI tool made that isn't open to everyone: it refused us, or sent us to the tool's own pages. */
+function notPublic(raw, code, final) {
+  const { host } = partsOf(raw), ai = AIS.find(([, , sites]) => sites?.test(host));
+  return ai && (/^status-40[13]$/.test(code) || (final && ai[3].test(partsOf(final).host))) ? `It looks like that page was made with ${ai[0]} and isn’t open to everyone yet, so we can’t check it. In ${ai[0]}, publish it so anyone can open it without signing in, then check the address it gives you.` : '';
+}
 /** Says so while the address is being entered, and takes it back once the address changes. */
-function warnOfClaude(box, note) { $(box).addEventListener('input', () => { const it = insideClaude($(box).value.trim()), said = $(note).textContent === REASONS.claude; if (it !== said) { $(note).textContent = it ? REASONS.claude : ''; $(box).setAttribute('aria-invalid', String(it)); } }); }
+function warnOfAI(box, note) { $(box).addEventListener('input', () => { const now = insideAI($(box).value.trim()), old = $(note).textContent; if (now !== old && (now || /^It looks like that/.test(old))) { $(note).textContent = now; $(box).setAttribute('aria-invalid', String(!!now)); } }); }
 const reason = (code) => REASONS[code] || (/^status-(401|403|429|503)$/.test(code) ? 'The website refused the request. Some sites block automated visits or need a login.' : /^status-404$/.test(code) ? 'That page doesn’t exist on the site (error 404).' : /^status-/.test(code) ? `The website answered with an error (${code.slice(7)}).` : 'Something went wrong while opening that page. Try again.');
 async function ask(path) {
   let r; try { r = await fetch(path); } catch { throw new Error('unreachable'); }
@@ -247,19 +274,20 @@ $('hello').onsubmit = async (e) => {
 };
 
 // ---- 1. home page ----
-warnOfClaude('url', 'url-err');
+warnOfAI('url', 'url-err');
 $('ask').addEventListener('submit', async (e) => {
   e.preventDefault();
   const btn = e.submitter || $('ask').querySelector('.go'), raw = $('url').value.trim();
   const err = (m) => { $('url-err').textContent = m; $('url').setAttribute('aria-invalid', String(!!m)); if (m) $('url').focus(); };
   err('');
   if (!raw) return err('Enter your website’s address first.');
-  if (insideClaude(raw)) return err(REASONS.claude);
+  if (insideAI(raw)) return err(insideAI(raw));
   let url; try { url = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw).href; } catch { return err(REASONS.address); }
   btn.disabled = true; btn.textContent = 'Looking for pages…'; startFresh();
   try {
     let p;
     try { p = await openPage(url); } catch (x) { if (/^https?:/i.test(raw) || !/unreachable|timeout/.test(x.message)) throw x; p = await openPage(url.replace('https:', 'http:')); }
+    if (notPublic(url, '', p.url)) throw new Error('private');
     home = E.normalize(p.url); store.set('sl-url', raw);
     found = [{ url: home, label: 'Home page', where: 'home', on: true }];
     const seen = new Set([E.pageKey(home)]); more = false;
@@ -272,7 +300,7 @@ $('ask').addEventListener('submit', async (e) => {
       : found.length === 1 ? 'We only found the home page. If your site has more, add them below.'
         : `We found ${more ? 'more than ' : ''}${number(total)} pages from your menu, links and site map${total > LISTED ? `, and list the first ${LISTED} here` : ''}. ${found.length > CLOSELY ? `The first ${CLOSELY} are picked. ` : ''}Similar pages usually share the same problems, so one of each kind is enough.`;
     report = null; $('add-err').textContent = $('add-note').textContent = ''; drawPages(); step('pick'); savePages(); show('pick');
-  } catch (x) { err(reason(x.message)); }
+  } catch (x) { err(notPublic(url, x.message === 'private' ? 'status-401' : x.message) || reason(x.message)); }
   btn.disabled = false; btn.textContent = 'Find my pages';
 });
 
@@ -308,7 +336,7 @@ function drawBatches() {
 }
 /** Brings a page into view inside the list, without moving the whole screen. */
 function scrollToPage(i) { const row = $('pages').children[i]; if (row) $('pages').scrollTop += row.getBoundingClientRect().top - $('pages').getBoundingClientRect().top; }
-function countPages() { drawBatches(); const n = found.filter((f) => f.on).length; $('scan').disabled = !n || n > MAX_PAGES; $('kind-tip').textContent = !n || n > MAX_PAGES || found.length <= CLOSELY ? '' : n <= CLOSELY ? 'This will be a full check: every page is read completely, at laptop and phone size.' : 'This will be a quick overview: only the home page is read completely, so some findings on the others may be missed.'; $('scan').textContent = !n ? 'Pick at least one page' : n > MAX_PAGES ? `Pick ${MAX_PAGES} or fewer (${n} picked)` : `Check ${plural(n, 'page')}`; }
+function countPages() { drawBatches(); const n = found.filter((f) => f.on).length; $('scan').disabled = !n || n > MAX_PAGES; $('kind-tip').textContent = !n || n > MAX_PAGES || found.length <= CLOSELY ? '' : n <= CLOSELY ? 'This will be a full check: every page is read completely, at laptop, tablet and phone size.' : 'This will be a quick overview: only the home page is read completely, so some findings on the others may be missed.'; $('scan').textContent = !n ? 'Pick at least one page' : n > MAX_PAGES ? `Pick ${MAX_PAGES} or fewer (${n} picked)` : `Check ${plural(n, 'page')}`; }
 $('pages').onchange = (e) => { found[e.target.dataset.i].on = e.target.checked; countPages(); };
 $('batches').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const three = 'three' in b.dataset && nextThree(); found.forEach((f, i) => (f.on = three ? three.includes(f) : i >= +b.dataset.from && i < +b.dataset.to)); drawPages(); scrollToPage(three ? found.indexOf(three[0]) : +b.dataset.from); };
 // After a full check the next set is another full check, and after an overview it's another overview.
@@ -323,10 +351,10 @@ document.querySelectorAll('[data-recheck]').forEach((b) => (b.onclick = () => {
   asked.forEach((u) => { if (!found.some((f) => E.sameKey(f.url, u))) found.push({ url: u, label: '', where: 'you' }); });
   total = Math.max(total, found.length); found.forEach((f) => (f.on = asked.some((u) => E.sameKey(f.url, u)))); drawPages(); check(true);
 }));
-warnOfClaude('more', 'add-err');
+warnOfAI('more', 'add-err');
 $('add').onsubmit = (e) => {
   e.preventDefault(); const raw = $('more').value.trim(); $('add-err').textContent = $('add-note').textContent = '';
-  const claude = insideClaude(raw); $('more').setAttribute('aria-invalid', String(claude)); if (claude) return ($('add-err').textContent = REASONS.claude);
+  const inside = insideAI(raw); $('more').setAttribute('aria-invalid', String(!!inside)); if (inside) return ($('add-err').textContent = inside);
   let u; try { u = new URL(/^https?:/i.test(raw) ? raw : raw.startsWith('/') ? raw : raw.includes('.') && !raw.includes(' ') ? 'https://' + raw : '/' + raw, home); } catch {}
   if (!raw || !u) return ($('add-err').textContent = 'Enter the page’s address, such as /about.');
   if (u.hostname.replace(/^www\./, '') !== new URL(home).hostname.replace(/^www\./, '')) return ($('add-err').textContent = `That’s a different website. Add pages from ${pretty(home)}.`);
@@ -375,7 +403,7 @@ async function check(fromReport) {
         // Look for text that stays hidden without scripts, on the page as it arrives.
         let hidden; if (!p.built) { await E.fill(frame, p.raw ? (await copyOf({ ...p, html: p.raw })).html : copy.html); if (!copy.facts.missingCss) hidden = E.unseen(frame); }
         if (p.raw || p.built) await E.fill(frame, copy.html);
-        pages.push(Object.assign(await E.measure(frame, { url, isHome: E.sameKey(url, home), facts: copy.facts, finished: !!p.finished, scripted: E.hasScripts(p.html), redraws: !!p.built || E.redraws(p.html), phone: small && { html: small.html, finished: p.phone.finished }, hidden }), { isHome: E.sameKey(url, home) }));
+        pages.push(Object.assign(await E.measure(frame, { url, isHome: E.sameKey(url, home), facts: copy.facts, finished: !!p.finished, scripted: E.hasScripts(p.html), redraws: !!p.built || E.redraws(p.html), phone: small && { html: small.html, finished: p.phone.finished, apart: E.sentApart(copy.html, small.html) }, hidden }), { isHome: E.sameKey(url, home) }));
         fresh.set(url, copy.html); if (small) fresh.set('phone ' + url, small.html); marks.set(f, 'Checked');
       }
     } catch (x) { console.warn(f.url, x); skipped.push({ url: f.url, why: reason(x.message) }); }
@@ -406,7 +434,7 @@ async function check(fromReport) {
   const { findings, good, checks, ideas, jumps } = E.combine(pages, home, { dead, unsure, tested, untested: links.length - tested });
   report = {
     id, rules: RULES, home, asked: list.map((f) => f.url), findings, good, checks, ideas, skipped, total: Math.max(total, found.length), more, pages: pages.map((p) => ({ url: p.url, title: p.title })),
-    limits: { dark: pages.some((p) => p.dark), overImage: pages.reduce((n, p) => n + p.unsure.overImage, 0), untrusted: pages.filter((p) => !p.trusted).map((p) => p.url), embeds: pages.reduce((n, p) => n + p.embeds, 0), untested: links.length - tested, unsureLinks: [...unsure].filter(([u]) => !skipped.some((x) => E.sameKey(x.url, u))), unfinished, cut: pages.filter((p) => p.unsure.cut.length).map((p) => p.url), faint: [...new Map(pages.flatMap((p) => p.unsure.faint.map((f) => [f.text, { ...f, page: p.url }])).reverse()).values()].reverse(), focus: pages.filter((p) => p.unsure.focus).map((p) => p.url), jumps, clicks: pages.filter((p) => p.unsure.clicks).map((p) => p.url), sizes: pages.filter((p) => p.trusted && !p.exact).map((p) => p.url), overlap: pages.filter((p) => p.unsure.overlap).map((p) => p.url), motion: pages.filter((p) => p.unsure.motion).map((p) => p.url) },
+    limits: { dark: pages.some((p) => p.dark), overImage: pages.reduce((n, p) => n + p.unsure.overImage, 0), untrusted: pages.filter((p) => !p.trusted).map((p) => p.url), embeds: pages.reduce((n, p) => n + p.embeds, 0), untested: links.length - tested, unsureLinks: [...unsure].filter(([u]) => !skipped.some((x) => E.sameKey(x.url, u))), unfinished, cut: pages.filter((p) => p.unsure.cut.length).map((p) => p.url), tablet: pages.filter((p) => p.unsure.tablet).map((p) => p.url), faint: [...new Map(pages.flatMap((p) => p.unsure.faint.map((f) => [f.text, { ...f, page: p.url }])).reverse()).values()].reverse(), focus: pages.filter((p) => p.unsure.focus).map((p) => p.url), jumps, clicks: pages.filter((p) => p.unsure.clicks).map((p) => p.url), sizes: pages.filter((p) => p.trusted && !p.exact).map((p) => p.url), overlap: pages.filter((p) => p.unsure.overlap).map((p) => p.url), motion: pages.filter((p) => p.unsure.motion).map((p) => p.url) },
   };
   report.before = compare(earlier, report);
   draw(); savePages(); saveReport();
@@ -425,7 +453,7 @@ function draw(chosen, ideas) {
   const top = topFixes(), rest = findings.filter((f) => !top.includes(f)), by = (p) => rest.filter((f) => CHECKS[f.id].pri === p), few = top.length === 1 ? 'this fix' : `these ${top.length} fixes`;
   $('h-report').textContent = !pages.length ? 'We couldn’t check this site' : top.length ? `Start with ${few}` : findings.length ? 'Nothing you have to fix' : scores(findings, pages.length, undefined, report.checks).all === null ? 'We could only check part of this site' : report.limits.faint?.length ? `${plural(report.limits.faint.length, 'thing')} to look at yourself` : `No problems found on ${pages.length === 1 ? 'this page' : `these ${pages.length} pages`}, in what we could measure`;
   const whys = pages.length ? [] : [...new Set(skipped.map((s) => s.why.replace(/ Nothing on it was judged\.$/, '')))], none = skipped.length === 1 ? 'We couldn’t read the page you picked, so nothing was checked.' : `We couldn’t read any of the ${skipped.length} pages you picked, so nothing was checked.`; // when nothing could be read, say why right away
-  $('sum').innerHTML = !pages.length ? esc(`${none}${whys.length === 1 ? ' ' + whys[0] : ''}`) : `We checked ${plural(pages.length, 'page')} on ${esc(pretty(report.home))} as a laptop and as a phone.${skipped.length ? ` ${plural(skipped.length, 'page')} couldn’t be checked.` : ''}${top.length ? ` ${top.length === 1 ? 'This one matters' : 'These matter'} most, and ${top.length === 1 ? 'it’s' : 'they’re'} ticked for your <span data-word="out"></span>.${rest.length ? ' The rest is below for when you’re ready.' : ''}` : ''}`;
+  $('sum').innerHTML = !pages.length ? esc(`${none}${whys.length === 1 ? ' ' + whys[0] : ''}`) : `We checked ${plural(pages.length, 'page')} on ${esc(pretty(report.home))} as a laptop, a tablet and a phone.${skipped.length ? ` ${plural(skipped.length, 'page')} couldn’t be checked.` : ''}${top.length ? ` ${top.length === 1 ? 'This one matters' : 'These matter'} most, and ${top.length === 1 ? 'it’s' : 'they’re'} ticked for your <span data-word="out"></span>.${rest.length ? ' The rest is below for when you’re ready.' : ''}` : ''}`;
   $('whys').hidden = whys.length < 2; $('whys').innerHTML = whys.map((w) => `<li><b>${esc(skipped.filter((s) => s.why.startsWith(w)).slice(0, 3).map((s) => pretty(s.url)).join(', '))}</b>: ${esc(w)}</li>`).join('');
   const wide = (report.asked || pages).length > CLOSELY, rough = report.limits.unfinished > 0; // `rough`: some pages were read without their scripts
   $('kind').innerHTML = !report.id || !pages.length ? '' : !rough ? '<b>Full check.</b> We read every page completely, so this is as accurate as Second Look gets.'
@@ -464,6 +492,7 @@ function draw(chosen, ideas) {
     ...(L.unsureLinks || []).slice(0, 5).map(([u, s]) => `Your link to <b>${esc(pretty(u))}</b>: ${s === 401 || s === 403 ? `it refused us (error ${s}). Open it yourself to see if visitors can get in.` : s ? `it answered with error ${s}. Open it yourself to see if it works.` : 'it didn’t answer. Open it yourself to see if it works.'}`),
     L.unsureLinks?.length > 5 && `${L.unsureLinks.length - 5} more links that didn’t answer us normally.`,
     L.cut?.length && `Whether some text is cut off on a phone, on ${esc(L.cut.slice(0, 3).map(pretty).join(', '))}${L.cut.length > 3 ? ` and ${L.cut.length - 3} more` : ''}. Part of it is hidden by the box it’s in, which can be on purpose.`,
+    L.tablet?.length && `How ${esc(L.tablet.slice(0, 3).map(pretty).join(', '))}${L.tablet.length > 3 ? ` and ${L.tablet.length - 3} more` : ''} ${L.tablet.length === 1 ? 'fits' : 'fit'} a tablet. The site shows laptops and phones different pages, so we can’t tell which one a tablet gets. Open it on a tablet to see.`,
     report.ideas && 'Movement made by scripts, such as effects that follow scrolling. We only see movement and hover effects made with styles.',
     L.motion?.length && `Whether the constant movement on ${esc(L.motion.slice(0, 3).map(pretty).join(', '))} can be paused. A script may add the button.`,
     L.focus?.length && `Whether some custom-built controls show an outline when you reach them with the Tab key, on ${esc(L.focus.slice(0, 3).map(pretty).join(', '))}${L.focus.length > 3 ? ` and ${L.focus.length - 3} more` : ''}. Try it yourself.`,
@@ -514,7 +543,7 @@ $('report').addEventListener('toggle', (e) => {
   const f = report.findings.find((x) => x.id === d.dataset.id), all = spots(f);
   d.querySelector('.spots').innerHTML = all.slice(0, 12).map((s) => {
     const can = s.rect && (!report.shots || report.shots[`${f.id}-${s.i}`]);
-    return `<li><span class="pg">${esc(s.pages.slice(0, 4).map(pretty).join(', '))}${s.pages.length > 4 ? ` and ${s.pages.length - 4} more` : ''}${s.view === 'phone' ? ', on a phone' : ''}</span>${s.text && !/^(img|a|button|input|select|textarea|video)$/.test(s.text) ? `<br><b>${esc(s.text)}</b>` : ''}${s.note ? `<br>${esc(s.note)}` : ''}${s.snippet ? `<code>${esc(s.snippet)}</code>` : ''}${can ? `<button type="button" class="quiet" data-show="${s.i}">${showLabel('Show me', f, s)}</button>` : ''}</li>`;
+    return `<li><span class="pg">${esc(s.pages.slice(0, 4).map(pretty).join(', '))}${s.pages.length > 4 ? ` and ${s.pages.length - 4} more` : ''}${s.view === 'phone' ? ', on a phone' : s.view === 'tablet' ? ', on a tablet' : ''}</span>${s.text && !/^(img|a|button|input|select|textarea|video)$/.test(s.text) ? `<br><b>${esc(s.text)}</b>` : ''}${s.note ? `<br>${esc(s.note)}` : ''}${s.snippet ? `<code>${esc(s.snippet)}</code>` : ''}${can ? `<button type="button" class="quiet" data-show="${s.i}">${showLabel('Show me', f, s)}</button>` : ''}</li>`;
   }).join('') + (all.length > 12 ? `<li>And ${all.length - 12} more like these.</li>` : '');
 }, true);
 const showLabel = (word, f, h) => `${word}<span class="sr"> ${esc(CHECKS[f.id].title)}, on ${esc(pretty(h.page))}${h.text ? `, ${esc(h.text)}` : ''}</span>`;
@@ -529,7 +558,7 @@ async function reveal(btn) {
   const li = btn.closest('li'), old = li.querySelector('.view'); if (old) { old.remove(); relabel(btn, 'Show me'); return; }
   document.querySelectorAll('.view').forEach((v) => { relabel(v.closest('li').querySelector('[data-show]'), 'Show me'); v.remove(); });
   relabel(btn, 'Hide');
-  const id = btn.closest('details').dataset.id, h = report.findings.find((f) => f.id === id).hits[btn.dataset.show], size = h.view === 'phone' ? { ...E.PHONE, ...h.size } : E.DESKTOP, k = h.view === 'phone' && copies.has('phone ' + h.page) ? 'phone ' + h.page : h.page;
+  const id = btn.closest('details').dataset.id, h = report.findings.find((f) => f.id === id).hits[btn.dataset.show], size = h.view === 'phone' ? { ...E.PHONE, ...h.size } : h.view === 'tablet' ? E.TABLET : E.DESKTOP, k = h.view === 'phone' && copies.has('phone ' + h.page) ? 'phone ' + h.page : h.page;
   const v = document.createElement('div'); v.className = 'view'; v.setAttribute('role', 'img'); v.setAttribute('aria-label', `Part of ${pretty(h.page)} with the problem outlined`);
   if (h.view === 'phone') v.style.maxWidth = '390px'; li.append(v);
   if (report.shots) { v.innerHTML = `<img alt="" src="${report.shots[`${id}-${btn.dataset.show}`]}">`; return; }
@@ -628,7 +657,7 @@ function writePrompt() {
     'How to work:', '- If you can’t see or edit my site’s code, tell me which files or pages to paste first.',
     '- Keep my design, brand colors, wording and features the same except where a fix' + (ideas.length ? ' or idea' : '') + ' needs a change.',
     '- When a problem appears on many pages, fix it once in the shared code (template, component or stylesheet).',
-    '- Open and look at each page below yourself first, at laptop size and phone size. If you can’t open them, ask me for screenshots.',
+    '- Open and look at each page below yourself first, at laptop, tablet and phone size. If you can’t open them, ask me for screenshots.',
     '- Before changing anything, confirm that each problem is really there, because you can see things an automated check can’t. If it’s already handled or isn’t really a problem, leave it alone and tell me why.',
     '- If a fix needs a decision or facts from me, such as real wording or a real link, ask. Don’t make it up.'];
   let n = 0;
@@ -664,7 +693,7 @@ function writeList() {
   for (const f of chosen) {
     const c = CHECKS[f.id], s = spots(f); n++;
     out.push('', `[ ] ${n}. ${c.title}`, `Priority: ${PRIORITIES[c.pri].name}`, `Why: ${c.why}`, `What to do: ${SELF[f.id]}`, 'Where:');
-    s.slice(0, 8).forEach((x) => out.push(`- ${[(x.pages.length === report.pages.length && x.pages.length > 1 ? 'Every page checked' : x.pages.slice(0, 5).map(pretty).join(', ') + (x.pages.length > 5 ? ` and ${x.pages.length - 5} more` : '')) + (x.view === 'phone' ? ', on a phone' : ''), thing(x), x.note].filter(Boolean).join(': ')}`));
+    s.slice(0, 8).forEach((x) => out.push(`- ${[(x.pages.length === report.pages.length && x.pages.length > 1 ? 'Every page checked' : x.pages.slice(0, 5).map(pretty).join(', ') + (x.pages.length > 5 ? ` and ${x.pages.length - 5} more` : '')) + (x.view === 'phone' ? ', on a phone' : x.view === 'tablet' ? ', on a tablet' : ''), thing(x), x.note].filter(Boolean).join(': ')}`));
     if (s.length > 8) out.push(`- And ${s.length - 8} more like these.`);
   }
   if (ideas.length) out.push('', 'OPTIONAL IDEAS', ...ideas.flatMap(({ id }) => ['', `[ ] ${++n}. ${IDEAS[id].title}`, `Why: ${IDEAS[id].why}`, `What to do: ${SELF_IDEAS[id]}`]));

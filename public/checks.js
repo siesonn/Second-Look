@@ -481,6 +481,17 @@ export const CHECKS = {
     fix: 'Raise main paragraph text to about 16px on phones. Leave captions and small print as they are.',
     done: 'Main paragraphs are about 16px at 390px wide.', ref: 'Plan for each screen size',
   },
+  tabletFit: {
+    pri: 'nice', title: 'Some things run off the side on a tablet',
+    good: 'Pages and their menus fit a tablet held upright',
+    pro: 'At 820px wide, the width of an iPad held upright, part of the page or a row of links extends past the edge. A row that scrolls sideways gives little sign that there’s more, so people may miss what’s hidden.',
+    eli5: 'On an iPad, some things are hiding past the edge, like books pushed off the end of a shelf. You have to slide over to find them.',
+    blunt: 'On an iPad, some of this is off the screen. Most people won’t think to slide sideways, so for them it isn’t there.',
+    coach: 'This works on a laptop, and it’s close on a tablet too. Let the row wrap onto a second line and everything will be in view.',
+    why: 'People choose from what they can see. A page they don’t know about is a page they never open.',
+    fix: 'Between about 600px and 1100px wide, let rows of tabs or links wrap onto a second line (flex-wrap: wrap), or make them smaller so they all fit. Let anything else that sticks out shrink with max-width: 100%. If a row has to scroll sideways, make that obvious, for example with an arrow or a faded edge.',
+    done: 'At 820px wide every tab and link in the row is in view, and the page scrolls only up and down.', ref: 'Plan for each screen size',
+  },
   tapSmall: {
     pri: 'call', title: 'Some buttons could be easier to tap',
     good: null,
@@ -667,7 +678,7 @@ export const CHEER = {
 
 export const AREAS = {
   access: { name: 'Accessibility', who: 'Iris', job: 'Looks for faint or tiny text, images with no description, anything a keyboard or screen reader can’t use, and movement that gets in the way.', about: 'Can everyone use it, including people using a keyboard or screen reader?', checks: ['contrast', 'altMissing', 'noName', 'noLabel', 'noKeyboard', 'zoomBlocked', 'soundAutoplay', 'focusHidden', 'flashing', 'endlessMotion', 'motionForced', 'hiddenUntilMotion', 'smallLaptop', 'headingSkip', 'landmarks', 'altPoor', 'lang', 'groupLabels', 'videoCaptions', 'loopVideo', 'onPhoto'] },
-  phone: { name: 'Phones', who: 'Pip', job: 'Tries your pages on a small screen, checking that they fit and are easy to read and tap.', about: 'Does it fit, and can people read and tap it?', checks: ['noViewport', 'overflow', 'tinyText', 'tapTiny', 'smallText', 'tapSmall'] },
+  phone: { name: 'Phones and tablets', who: 'Pip', job: 'Tries your pages on a phone and a tablet, checking that they fit and are easy to read and tap.', about: 'Does it fit, and can people read and tap it?', checks: ['noViewport', 'overflow', 'tinyText', 'tapTiny', 'tabletFit', 'smallText', 'tapSmall'] },
   nav: { name: 'Finding things', who: 'Scout', job: 'Follows your links and menu, looking for dead ends and links that don’t say where they go.', about: 'Can people tell where they are and where to go next?', checks: ['brokenLinks', 'noTitle', 'dupTitle', 'noHome', 'lostJump', 'deadHref', 'vagueTitle', 'vagueLinks', 'menuCrowded', 'noAction', 'contactRepeat', 'carousel'] },
   content: { name: 'Clear content', who: 'Fuzz', job: 'Reads for headings, words that cover each other, long walls of text, vague buttons and leftover placeholder text.', about: 'Is it easy to scan and understand?', checks: ['covered', 'lorem', 'noH1', 'wallOfText', 'metaDesc', 'manyH1', 'vagueButtons', 'longForm'] },
   match: { name: 'Consistent look', who: 'Otto and Dot', job: 'Compare your pages to see if menus, fonts and button shapes match.', about: 'Do your pages look like they belong together?', checks: ['navChanges', 'headingMix', 'buttonMix', 'manyFonts', 'picsOverlap', 'outOfLine'] },

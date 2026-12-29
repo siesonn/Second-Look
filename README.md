@@ -16,7 +16,7 @@ People building their own website, especially with help from AI, who don't have 
 
 1. **Enter your home page.** Second Look finds your other pages, and you pick which to check.
 2. **Choose how you like your feedback:** professional UX designer, straight talk, supportive coach, or explain it like I'm 5. The style changes the wording, never the findings.
-3. **Read your health check.** Each page is looked at in laptop size and phone size. It opens with a score out of 100 and the three fixes that matter most. A score for each area and everything else it found are one tap away.
+3. **Read your health check.** Each page is looked at in laptop, tablet and phone size. It opens with a score out of 100 and the three fixes that matter most. A score for each area and everything else it found are one tap away.
 4. **Tick what you want to fix.** The first three are ticked for you. Every suggestion says why it matters, where it is, and how to know it's done.
 5. **Say who your site is for**, if you like. It helps your AI give advice that fits those people.
 6. **Copy one prompt** into your AI, or choose "Without AI" and copy a to-do list to work through yourself. Then check again to see how your score changed.

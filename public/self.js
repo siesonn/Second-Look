@@ -48,6 +48,7 @@ export const SELF = {
   hiddenUntilMotion: 'Click the sections that fade or slide in, and turn off their entrance animation, or keep it only for decoration. That way your words show even if the animation never runs.',
   loopVideo: 'Click the video and turn on its “controls”, so people can pause it. If your builder can’t do that for a background video, use a still picture instead.',
   smallText: 'Switch your editor to the phone view, click your main paragraphs and make them about 16 pixels. Leave captions and small print as they are.',
+  tabletFit: 'Switch your editor to the tablet view, or open the page on an iPad held upright. Look for a row of tabs or links that goes past the edge. Set the row to wrap onto a second line, use shorter names, or make the text a little smaller until they all show.',
   tapSmall: 'Switch your editor to the phone view, click your most important buttons and make them a little taller, about 44 pixels.',
   onPhoto: 'Look at each spot on a laptop and on your phone. If any words are hard to read, darken or lighten the picture behind them, often with a setting called “overlay”. Or move the words off the picture. If it’s a video, watch it all the way through.',
   picsOverlap: 'Look at each pair in your editor. If you didn’t mean them to overlap, move them apart and make them similar sizes. If you did, leave them.',

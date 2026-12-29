@@ -35,6 +35,14 @@ async function saved(words) {
 }
 const FLOAT = '<div style="position:fixed;top:630px;left:120px;background:#222;color:#fff;padding:14px 20px">1 2 3 4</div>';
 const pages = {
+  tabrow: [html(OK, '<nav style="display:flex;overflow-x:auto">' + Array.from({ length: 9 }, (_, i) => `<a href="/c${i}" style="padding:12px 18px;white-space:nowrap">Chapter number ${i + 1}</a>`).join('') + '</nav><p>Pick a chapter to read.</p>'), ['tabletFit'], ['overflow']],
+  tabrowbox: [html(OK, '<div style="display:flex;overflow-x:auto;max-width:700px">' + Array.from({ length: 9 }, (_, i) => `<a href="/c${i}" style="padding:12px 18px;white-space:nowrap">Chapter number ${i + 1}</a>`).join('') + '</div><p>Pick a chapter to read.</p>'), ['tabletFit'], []],
+  tabwrap: [html(OK, '<nav style="display:flex;flex-wrap:wrap">' + Array.from({ length: 9 }, (_, i) => `<a href="/c${i}" style="padding:12px 18px;white-space:nowrap">Chapter number ${i + 1}</a>`).join('') + '</nav><p>Pick a chapter to read.</p>'), [], ['tabletFit', 'overflow']],
+  tabfits: [html(OK, '<nav style="display:flex;overflow-x:auto">' + Array.from({ length: 4 }, (_, i) => `<a href="/c${i}" style="padding:12px 18px;white-space:nowrap">Chapter number ${i + 1}</a>`).join('') + '</nav><p>Pick a chapter to read.</p>'), [], ['tabletFit']],
+  tabletwide: [html(OK, '<div class="grid"><p>Fresh bread every morning, baked in the oven behind the counter.</p></div>', '<style>@media (min-width:700px){.grid{width:1100px}}</style>'), ['tabletFit'], ['overflow']],
+  widetable: [html(OK, '<div style="overflow-x:auto"><table><tr>' + '<td style="min-width:160px">Fresh bread <a href="/a">Order</a></td>'.repeat(9) + '</tr></table></div>'), [], ['tabletFit', 'overflow']],
+  slides: [html(OK, '<div class="slider" style="display:flex;overflow-x:auto">' + '<a href="/a" style="flex:0 0 300px">Rye</a>'.repeat(9) + '</div>'), [], ['tabletFit']],
+  bothwide: [html(OK, '<div style="width:1100px"><p>Fresh bread every morning, baked in the oven.</p></div>'), ['overflow'], ['tabletFit']],
   locked: [html('width=1280', '<p>Hello there.</p>'), ['noViewport'], []],
   starter: [html(OK, "<p>I'm a paragraph. <b>Click here</b> to add your own text and edit me.</p>"), ['lorem'], []],
   label: [html(OK, '<form><span id="x">Name</span><input aria-labelledby="gone"><label>Size <select><option>Large</option></select></label><label><select><option>Red</option></select></label></form>'), ['noLabel'], []],

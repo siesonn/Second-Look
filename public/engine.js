@@ -7,6 +7,7 @@ import { overlaps, pictures, strays } from './overlap.js';
 
 export const DESKTOP = { w: 1366, h: 768 };
 export const PHONE = { w: 390, h: 760 };
+export const TABLET = { w: 820, h: 1106 }; // an iPad held upright
 const SKIP_FILES = /\.(pdf|jpe?g|png|gif|webp|avif|svg|ico|mp4|webm|mov|mp3|wav|zip|docx?|xlsx?|pptx?|css|js|json|xml|txt|ics|vcf|woff2?)$/i;
 
 export function normalize(url) {
@@ -321,7 +322,7 @@ export function unseen(frame) {
 
 /** Measures one page. Returns hits: [{id, el text, snippet, rect, view, note}] plus facts used across pages. */
 export async function measure(frame, page) {
-  const hits = [], state = {}, unsure = { overImage: 0, measured: 0, cut: [], faint: [], focus: 0, clicks: 0, overlap: 0 };
+  const hits = [], state = {}, unsure = { overImage: 0, measured: 0, cut: [], faint: [], focus: 0, clicks: 0, overlap: 0, tablet: false };
   const add = (id, el, note = '', view = 'desktop', more) => {
     const h = { id, page: page.url, note, view, ...more };
     if (el) { h.text = cut(name(el) || clean(el.textContent) || el.localName, 60); h.snippet = snippet(el); if (shown(el)) h.rect = box(el, frame.contentWindow); if (view === 'phone' && parseInt(frame.style.width) !== PHONE.w) h.size = { w: parseInt(frame.style.width), h: parseInt(frame.style.height) }; }
@@ -532,6 +533,16 @@ export async function measure(frame, page) {
     } catch (e) { console.warn('check failed', 'motion', e); }
   }
 
+  // --- looks, tablet ---
+  // The laptop copy is laid out again at tablet size, so this opens nothing extra. That only works if the site shows tablets the same page:
+  // when its phone page is a different one, or scripts redraw it and we have no phone page to compare, a tablet could get something else.
+  if (!trusted || !forPhones) state.tabletFit = 'na';
+  else if (page.phone ? page.phone.apart || !page.phone.finished : page.redraws) { state.tabletFit = 'na'; unsure.tablet = true; }
+  else {
+    await size(frame, TABLET);
+    test('tabletFit', () => { runsOff('tabletFit', TABLET, 'tablet'); hiddenRows(); });
+  }
+
   // --- looks, phone ---
   // Some sites draw a different page on a phone. Use that one if we have it.
   const info = { title: doc.title, h1: h1s[0]?.innerHTML || '', size: clean(doc.body.textContent).length, text: said.map((x) => x.text).join('\n') };
@@ -544,17 +555,7 @@ export async function measure(frame, page) {
   if (trusted) {
     if (!forPhones) ['overflow', 'tinyText', 'tapTiny'].forEach((id) => (state[id] = 'na')); // already reported as not set up for phones
     else {
-      test('overflow', () => {
-        const wide = Math.max(doc.documentElement.scrollWidth, getComputedStyle(doc.documentElement).overflowX === 'hidden' ? 0 : doc.body.scrollWidth);
-        const clipped = [doc.documentElement, doc.body].some((e) => /hidden|clip/.test(getComputedStyle(e).overflowX));
-        cutOff();
-        if (wide <= SMALL.w + 4 || clipped) return;
-        const inScroller = (el) => { for (let p = el.parentElement; p && p !== doc.body; p = p.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowX) || (page.finished && parseFloat(p.style.width || p.style.minWidth) > SMALL.w)) return true; };
-        let c = all('body *').filter((el) => shown(el) && el.getBoundingClientRect().right > SMALL.w + 4 && !inScroller(el));
-        c = c.filter((el) => ![...el.children].some((k) => c.includes(k)));
-        if (!c.length) add('overflow', null, `The page is ${wide}px wide on a ${SMALL.w}px screen`, 'phone');
-        c.slice(0, 6).forEach((el) => add('overflow', el, `Reaches ${Math.round(el.getBoundingClientRect().right)}px on a ${SMALL.w}px screen`, 'phone'));
-      });
+      test('overflow', () => runsOff('overflow', SMALL, 'phone'));
       const paras = textNodes().filter((el) => el.closest('p, li, dd, blockquote') && !el.closest('footer, figcaption, small, nav, header') && clean(el.textContent).length > 60);
       // A short line has to be smaller than a paragraph to count, because labels and captions are often a little small.
       const fine = textNodes().filter((el) => !paras.includes(el) && !el.closest('footer,nav,header,sup,sub,time,code,pre,svg,[aria-hidden=true],[class*=copyright],[class*=badge]') && clean([...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join(' ')).split(' ').filter((w) => /[\p{L}]{2}/u.test(w)).length >= 3 && !/^(©|copyright|skip to)/i.test(clean(el.textContent)) && el.getBoundingClientRect().right > 0 && el.getBoundingClientRect().bottom + win.scrollY > 0);
@@ -579,6 +580,8 @@ export async function measure(frame, page) {
       test('tapSmall', () => targets.filter((el) => { const s = getComputedStyle(el); return el.matches('button, input[type=submit], [role=button]') || rgba(s.backgroundColor)[3] > 0.1 || parseFloat(s.borderTopWidth) > 0; }).forEach((el) => { const [w, h] = dims(el); if (w >= 24 && h >= 24 && h < 40 && !/radio|checkbox/.test(el.type)) add('tapSmall', el, `${w} by ${h}px`, 'phone'); }));
     }
   }
+  // A page that's too wide for a phone is usually too wide for a tablet as well. Say it once.
+  if (hits.some((h) => h.id === 'overflow')) for (let i = hits.length; i--; ) if (hits[i].id === 'tabletFit' && !/out of view/.test(hits[i].note)) hits.splice(i, 1);
   win.scrollTo(0, 0);
 
   /** The page's words, one entry per paragraph, heading or other block. Links and bold words stay part of their sentence. */
@@ -603,15 +606,42 @@ export async function measure(frame, page) {
       add('covered', el, `${kind}${what ? ` “${what}”` : ''} sits on top of it or runs into it`, view, { sev });
     }), textNodes().length > 0);
   }
-  /** Text or buttons that start on a phone screen and get sliced off at its edge, with no way to scroll to the rest. */
-  function cutOff() {
+  /** Anything that makes the page wider than the screen, or gets sliced off at its edge. */
+  function runsOff(id, screen, view) {
+    const wide = Math.max(doc.documentElement.scrollWidth, getComputedStyle(doc.documentElement).overflowX === 'hidden' ? 0 : doc.body.scrollWidth);
+    const clipped = [doc.documentElement, doc.body].some((e) => /hidden|clip/.test(getComputedStyle(e).overflowX));
+    cutOff(id, screen, view);
+    if (wide <= screen.w + 4 || clipped) return;
+    const inScroller = (el) => { for (let p = el.parentElement; p && p !== doc.body; p = p.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowX) || (page.finished && parseFloat(p.style.width || p.style.minWidth) > screen.w)) return true; };
+    let c = all('body *').filter((el) => shown(el) && el.getBoundingClientRect().right > screen.w + 4 && !inScroller(el));
+    c = c.filter((el) => ![...el.children].some((k) => c.includes(k)));
+    if (!c.length) add(id, null, `The page is ${wide}px wide on a ${screen.w}px screen`, view);
+    c.slice(0, 6).forEach((el) => add(id, el, `Reaches ${Math.round(el.getBoundingClientRect().right)}px on a ${screen.w}px screen`, view));
+  }
+  /** A row of tabs or menu links that slides sideways, with some of them out of view. On a phone people expect that. On a tablet there's room to wrap. */
+  function hiddenRows() {
+    const rows = all('body *').filter((el) => {
+      const c = getComputedStyle(el); if (!/auto|scroll/.test(c.overflowX) || el.scrollWidth <= el.clientWidth + 8 || !shown(el) || hiddenFromAll(el)) return false;
+      return !/carousel|slider|swiper|slick|splide|glide|marquee|ticker|gallery/i.test(el.className?.baseVal ?? el.className) && !(page.finished && [...el.querySelectorAll('[style]')].some((k) => parseFloat(k.style.width || k.style.minWidth) > TABLET.w)); // moves by design, or sized by a script for a laptop
+    });
+    rows.filter((el) => !rows.some((o) => o !== el && el.contains(o))).slice(0, 6).forEach((el) => {
+      const items = [...el.querySelectorAll('a[href], button, [role=tab], [role=button], label')].filter((k) => shown(k) && !k.querySelector('img,picture,video') && clean(k.textContent) && clean(k.textContent).length <= 40), edge = el.getBoundingClientRect();
+      if (items.length < 3) return;
+      const tops = items.map((k) => { const r = k.getBoundingClientRect(); return r.top + r.height / 2; }); if (Math.max(...tops) - Math.min(...tops) > 12) return; // not one row
+      if (items.reduce((n, k) => n + clean(k.textContent).length, 0) < clean(el.textContent).length * 0.8) return; // a table, code or cards that happen to hold links
+      const away = items.filter((k) => { const r = k.getBoundingClientRect(); return r.left + r.width / 2 > edge.right || r.left + r.width / 2 < edge.left; }); if (!away.length) return;
+      add('tabletFit', el, `${away.length} of ${items.length} are out of view until you slide the row sideways: ${cut(away.map((k) => clean(k.textContent)).join(', '), 90)}`, 'tablet', { sev: 0.7 });
+    });
+  }
+  /** Text or buttons that start on the screen and get sliced off at its edge, with no way to scroll to the rest. */
+  function cutOff(id, screen, view) {
     const edge = (el) => { // where the element is sliced, and whether by the page itself or by a box inside it
       for (let p = el.parentElement; p; p = p.parentElement) {
         const c = getComputedStyle(p);
         if (/auto|scroll/.test(c.overflowX) && p !== doc.body && p !== doc.documentElement) return null;
-        if (page.finished && parseFloat(p.style.width || p.style.minWidth) > SMALL.w) return null; // a script sized this for the laptop view we opened it in
+        if (page.finished && parseFloat(p.style.width || p.style.minWidth) > screen.w) return null; // a script sized this for the laptop view we opened it in
         if (c.animationName !== 'none' || /carousel|slider|swiper|slick|splide|glide|marquee|ticker/i.test(p.className?.baseVal ?? p.className)) return null; // moves by design
-        if (/hidden|clip/.test(c.overflowX)) return p === doc.body || p === doc.documentElement ? { x: SMALL.w, page: true } : { x: Math.min(SMALL.w, p.getBoundingClientRect().right) };
+        if (/hidden|clip/.test(c.overflowX)) return p === doc.body || p === doc.documentElement ? { x: screen.w, page: true } : { x: Math.min(screen.w, p.getBoundingClientRect().right) };
       }
       return null;
     };
@@ -620,11 +650,11 @@ export async function measure(frame, page) {
       if (!rects.some((q) => q.right > 60 && q.width > 4)) return;
       const e = edge(el); if (!e) return;
       const q = rects.find((x) => x.width > 4 && x.height > 4 && x.left >= -4 && x.left < e.x - 8 && x.right > e.x + 8); if (!q) return;
-      if (e.page) found.push(el); else if (unsure.cut.length < 5) unsure.cut.push(cut(name(el) || clean(el.textContent), 60));
+      if (e.page) found.push(el); else if (view === 'phone' && unsure.cut.length < 5) unsure.cut.push(cut(name(el) || clean(el.textContent), 60));
     };
     textNodes().forEach((el) => { const range = doc.createRange(); check(el, [...el.childNodes].filter((n) => n.nodeType === 3 && clean(n.data).length > 1).flatMap((n) => { range.selectNodeContents(n); return [...range.getClientRects()]; })); });
     all('button, input:not([type=hidden]), select, textarea').filter(shown).forEach((el) => { if (!found.includes(el)) check(el, [el.getBoundingClientRect()]); });
-    found.filter((el) => !found.some((o) => o !== el && o.contains(el))).slice(0, 6).forEach((el) => add('overflow', el, `Cut off at the edge of a ${SMALL.w}px screen, with no way to scroll to the rest`, 'phone'));
+    found.filter((el) => !found.some((o) => o !== el && o.contains(el))).slice(0, 6).forEach((el) => add(id, el, `Cut off at the edge of a ${screen.w}px screen, with no way to scroll to the rest`, view));
   }
   /** Large photos and videos, with their place on the page. */
   function photos(least = 20000) {
@@ -796,7 +826,7 @@ export function combine(pages, homeUrl, links) {
   const findings = [...groups].map(([id, h]) => ({ id, sev: severity(id, h), hits: h, pages: [...new Set(h.map((x) => x.page))] })).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
   // Only say something works if it was checked everywhere and nothing turned up.
   const measured = pages.reduce((n, p) => n + p.unsure.measured, 0), over = pages.reduce((n, p) => n + p.unsure.overImage, 0), cutUnsure = pages.some((p) => p.unsure.cut.length);
-  const good = order.filter((id) => checks[id].state === 'ran' && !groups.has(id) && CHECKS[id].good && !(id === 'contrast' && (over / (over + measured) > 0.1 || pages.some((p) => p.unsure.faint.length))) && !(id === 'overflow' && cutUnsure) && !(id === 'focusHidden' && pages.some((p) => p.unsure.focus)) && !(id === 'noKeyboard' && pages.some((p) => p.unsure.clicks || !p.trusted)) && !(id === 'noViewport' && (groups.has('overflow') || checks.overflow.state !== 'ran')))
+  const good = order.filter((id) => checks[id].state === 'ran' && !groups.has(id) && CHECKS[id].good && !(id === 'contrast' && (over / (over + measured) > 0.1 || pages.some((p) => p.unsure.faint.length))) && !(id === 'overflow' && cutUnsure) && !(id === 'tabletFit' && (groups.has('overflow') || pages.some((p) => p.unsure.tablet))) && !(id === 'focusHidden' && pages.some((p) => p.unsure.focus)) && !(id === 'noKeyboard' && pages.some((p) => p.unsure.clicks || !p.trusted)) && !(id === 'noViewport' && (groups.has('overflow') || checks.overflow.state !== 'ran')))
     .map((id) => (id === 'contrast' && over ? `Text stands out clearly from its background in all ${measured} places we could measure` : CHECKS[id].good));
   return { findings, good, checks, jumps: [...unsureJumps], ideas: pickIdeas(pages.map((p) => p.lively).filter(Boolean)) };
 }
