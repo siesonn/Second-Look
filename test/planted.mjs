@@ -119,6 +119,10 @@ const pages = {
   // Friendly ways of saying "contact". A site with none of them still gets told.
   sayhi: [html(OK, '<p><a href="/work#say-hi">Send me a message</a></p>').replace(/<a href="mailto.*?<\/a>/, ''), [], ['noContact']],
   nocontact: [html(OK, '<p><a href="/notes">Send message templates</a></p>').replace(/<a href="mailto.*?<\/a>/, ''), ['noContact'], []],
+  // A script fills in this picture and this button. The finished version can't be opened.
+  closedpic: [html(OK, '<p>Hello there.</p><img data-photo="hero"><button data-sound></button><script>fill()</script>'), [], ['altMissing', 'noName']],
+  closedstill: [html(OK, '<p>Hello there.</p><img src="/a.png" width="90" height="90"><button><svg width="20" height="20"></svg></button><script>fill()</script>'), ['altMissing', 'noName'], []],
+  picstill: [html(OK, '<p>Hello there.</p><img src="/a.png" width="90" height="90">'), ['altMissing'], []],
   // A ticked box nobody can change says what's included.
   included: [html(OK, '<form><label><input type="checkbox" checked disabled> Orange bitters, already in it</label></form>'), [], ['prechecked']],
   // The page's own script picks up this link. The other one goes nowhere.
@@ -161,4 +165,5 @@ for (const k of ['ghostfine', 'themefine']) { assert.doesNotMatch(R[k].not, /alm
 { const q = await b.newPage(); await q.addInitScript(() => { window.sounds = 0; const A = window.AudioContext; window.AudioContext = class extends A { constructor() { super(); window.sounds++; } }; }); await q.goto('http://127.0.0.1:8875/'); await q.waitForSelector('.brand svg.blink'); assert.equal(await q.evaluate(() => window.sounds), 0);
   assert.equal(await q.getByRole('link', { name: 'Second Look', exact: true }).count(), 1); await q.click('.brand'); assert.equal(await q.evaluate(() => window.sounds), 1); assert.ok(await q.isVisible('#start')); await q.close(); }
 assert.match(R.closed.title, /couldn’t check/); assert.match(R.closed.sum, /builds itself with JavaScript/); assert.equal(R.closed.zeros, false); assert.match(R.closed.none, /couldn’t read your site/); assert.equal(R.small.zeros, true);
+assert.doesNotMatch(R.closedpic.good, /description|name/i);
 console.log('All word and page checks passed'); await b.close(); process.exit(0);
