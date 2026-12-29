@@ -9,7 +9,8 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 const pretty = (u) => { const x = new URL(u); return x.hostname.replace(/^www\./, '') + (x.pathname === '/' ? '' : decodeURI(x.pathname).replace(/\/$/, '')); };
 const RULES = 4; // raise this when a change to the checks or the scoring would move people's scores, so old and new ones aren't compared
-const MAX_PAGES = 20, CLOSELY = 3, LISTED = 200, SITEMAPS = 12, MANY = 5, TOP = 3;
+// A free check covers MAX_PAGES pages. While that is no more than CLOSELY, every check is a full check. OFFER_PAGES is what the paid offer would cover.
+const MAX_PAGES = 3, OFFER_PAGES = 20, CLOSELY = 3, LISTED = 200, SITEMAPS = 12, MANY = 5, TOP = 3;
 const number = (n) => n.toLocaleString('en');
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 
@@ -195,7 +196,27 @@ function offerLast() {
   $('last').querySelector('span').innerHTML = `Your last report: ${esc(pretty(s.report.home))}<span class="wide">, ${new Date(s.at).toLocaleDateString('en', { month: 'long', day: 'numeric' })}</span>`;
 }
 $('last-open').onclick = () => { const s = saved('sl-report'); if (!s) return offerLast(); run++; openSaved(s); if (found.length) step('pick'); step('report', false, s.at); };
-$('forget').onclick = () => { ['sl-report', 'sl-pages', 'sl-url', 'sl-voice', 'sl-how', 'sl-whom'].forEach((k) => { try { localStorage.removeItem(k); } catch {} }); try { sessionStorage.removeItem('sl-place'); } catch {} $('url').value = ''; offerLast(); $('forgot').textContent = 'Deleted from this browser.' + (report ? ' The report on screen stays until you leave it.' : ''); if (report) delete report.id; };
+$('forget').onclick = () => { ['sl-report', 'sl-pages', 'sl-url', 'sl-voice', 'sl-how', 'sl-whom', 'sl-offer'].forEach((k) => { try { localStorage.removeItem(k); } catch {} }); try { sessionStorage.removeItem('sl-place'); } catch {} $('url').value = ''; offerLast(); $('forgot').textContent = 'Deleted from this browser.' + (report ? ' The report on screen stays until you leave it.' : ''); if (report) delete report.id; };
+
+// ---- the offer to check more pages ----
+// A test to see whether anyone would pay. Nothing is for sale yet: the button says so, and we add one to a daily total.
+// This browser remembers that it was counted, so each one counts once.
+const counted = new Set((store.get('sl-offer') || '').split(' ').filter(Boolean));
+function count(what) {
+  if (counted.has(what)) return; counted.add(what); store.set('sl-offer', [...counted].join(' '));
+  fetch('/api/offer', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ what }), keepalive: true }).catch(() => {});
+}
+/** Shown after a check when the site has pages left. A sample report has no id and gets no offer. */
+function drawOffer(left, of) {
+  $('offer').hidden = !(left && report.id && report.pages.length); $('offer-soon').textContent = ''; $('offer-go').hidden = false;
+  $('offer-n').textContent = `This check covered ${report.pages.length} of the ${report.more ? 'more than ' : ''}${number(of)} pages we found.`;
+}
+$('offer-max').textContent = OFFER_PAGES;
+$('offer-go').onclick = () => {
+  count('clicked'); $('offer-soon').innerHTML = `<b>Coming soon.</b> This isn’t ready yet, so there’s nothing to pay. Your click tells us someone wants it. Until then, you can keep checking ${MAX_PAGES} pages at a time for free.`;
+  $('offer-soon').focus(); $('offer-go').hidden = true;
+};
+new IntersectionObserver(([x]) => x.isIntersecting && count('seen'), { threshold: 0.5 }).observe($('offer-go'));
 
 // ---- contact form ----
 let helloAt = 0;
@@ -270,11 +291,11 @@ function drawPages() {
 const nextThree = () => found.filter((f) => !f.done).slice(0, CLOSELY);
 /** One button for each set of pages a single check can hold, such as "Pages 21 to 40". */
 function drawBatches() {
-  const sets = Array.from({ length: Math.ceil(found.length / MAX_PAGES) }, (_, b) => [b * MAX_PAGES, Math.min((b + 1) * MAX_PAGES, found.length)]);
+  const sets = MAX_PAGES <= CLOSELY && found.length > CLOSELY ? [] : Array.from({ length: Math.ceil(found.length / MAX_PAGES) }, (_, b) => [b * MAX_PAGES, Math.min((b + 1) * MAX_PAGES, found.length)]);
   const isOn = (from, to) => found.every((f, i) => !!f.on === (i >= from && i < to));
   const label = (from, to) => (sets.length < 2 ? 'Pick all' : to - from === 1 ? `Page ${to}` : `Pages ${from + 1} to ${to}`);
   const set = nextThree(), full = set.length === CLOSELY && found.length > CLOSELY, three = full && found.every((f) => !!f.on === set.includes(f));
-  const html = (full ? `<button type="button" class="quiet" data-three aria-pressed="${three}">Most accurate: ${found.some((f) => f.done) ? `next ${CLOSELY}` : `${CLOSELY} pages`}</button>` : '') + [...sets, [0, 0]].map(([from, to]) => `<button type="button" class="quiet" data-from="${from}" data-to="${to}" aria-pressed="${isOn(from, to)}">${to ? label(from, to) : 'Pick none'}</button>`).join('');
+  const html = (full ? `<button type="button" class="quiet" data-three aria-pressed="${three}">${found.some((f) => f.done) ? 'Next' : 'First'} ${CLOSELY} pages</button>` : '') + [...sets, [0, 0]].map(([from, to]) => `<button type="button" class="quiet" data-from="${from}" data-to="${to}" aria-pressed="${isOn(from, to)}">${to ? label(from, to) : 'Pick none'}</button>`).join('');
   const now = document.activeElement?.closest?.('#batches') && document.activeElement, had = now && (now.dataset.to ? `[data-to="${now.dataset.to}"]` : '[data-three]');
   $('batches').innerHTML = html; if (had) $('batches').querySelector(had)?.focus();
 }
@@ -291,7 +312,7 @@ $('choose').onclick = () => history.back();
 /** Forget the copies of pages opened earlier, so a new check sees the site as it is now. */
 function startFresh() { got.clear(); finished.clear(); }
 document.querySelectorAll('[data-recheck]').forEach((b) => (b.onclick = () => {
-  const asked = report.asked || [...report.pages, ...report.skipped].map((p) => p.url); startFresh();
+  const asked = (report.asked || [...report.pages, ...report.skipped].map((p) => p.url)).slice(0, MAX_PAGES); startFresh();
   asked.forEach((u) => { if (!found.some((f) => E.sameKey(f.url, u))) found.push({ url: u, label: '', where: 'you' }); });
   total = Math.max(total, found.length); found.forEach((f) => (f.on = asked.some((u) => E.sameKey(f.url, u)))); drawPages(); check(true);
 }));
@@ -406,9 +427,10 @@ function draw(chosen, ideas) {
   $('dyn-n').textContent = ideaCount ? `${plural(ideaCount, 'optional idea')} from Ziggy.` : 'You already have everything on our list.';
   const left = found.length ? unchecked().length : 0;
   $('again').hidden = found.length < 2 && !report.id; $('choose').hidden = $('or-back').hidden = found.length < 2; $('then').hidden = !report.id; // a sample report has no id and can't be run again
-  const asked = (report.asked || [...pages, ...skipped]).length; document.querySelectorAll('[data-recheck]').forEach((b) => { b.hidden = !report.id; b.textContent = `Check ${asked === 1 ? 'this page' : 'these pages'} again`; });
+  const asked = (report.asked || [...pages, ...skipped]).length; document.querySelectorAll('[data-recheck]').forEach((b) => { b.hidden = !report.id; b.textContent = `Check ${asked === 1 ? 'this page' : asked > MAX_PAGES ? `the first ${MAX_PAGES} pages` : 'these pages'} again`; });
   $('more-pages').hidden = !left; document.querySelectorAll('[data-next]').forEach((b) => { b.hidden = !left; b.textContent = left === 1 ? 'Check the last page' : `Check the next ${left} pages`; });
   const of = report.total || pages.length;
+  drawOffer(left, of);
   $('covered').textContent = scores(findings, pages.length || 1, undefined, report.checks).all === null ? 'There’s no overall score this time. What we did check is scored below.' : of > pages.length ? `This score covers ${pages.length} of ${report.more ? 'more than ' : 'the '}${number(of)} pages we found.` : pages.length === 1 ? 'This score covers the only page we found.' : `This score covers all ${pages.length} pages we found.`;
   const old = report.before, score = scores(findings, pages.length || 1, undefined, report.checks).all, named = (l) => l.slice(0, 3).map((id) => `“${CHECKS[id].title}”`).join(', ') + (l.length > 3 ? ` and ${l.length - 3} more` : '');
   $('since').hidden = !old; $('since').innerHTML = old ? `<b>${score === old.score ? `Still ${score}, the same as your last check.` : `${score > old.score ? 'Up' : 'Down'} from ${old.score} to ${score} since your last check.`}</b>${old.fixed.length ? ` Fixed: ${esc(named(old.fixed))}.` : ''}${old.fresh.length ? ` New: ${esc(named(old.fresh))}.` : ''}` : '';

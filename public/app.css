@@ -267,3 +267,7 @@ textarea{width:100%;font:15px/1.55 ui-monospace,Menlo,Consolas,monospace;padding
 @media(max-width:700px){.steps .scene{display:none}.steps{gap:16px}.steps>li{display:grid;padding:18px 16px}.steps>li::before{margin:0;border:0;width:40px;height:40px}.howto .ways-head{margin:40px 0 28px}.way{grid-template-columns:minmax(0,1fr) 104px;column-gap:10px}.way .sheet{grid-row:1/span 2;width:118px;margin:-34px 0 0 -6px}.way ol{grid-column:1/-1}}
 /* On tablets the two fix-it boxes stack, so the sheets do not squeeze the steps. */
 @media(min-width:701px) and (max-width:1080px){.ways{grid-template-columns:minmax(0,1fr);gap:44px}}
+/* The offer to check more pages */
+.offer{background:var(--sky);padding-block:56px 64px}.offer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:28px 48px;align-items:center}.offer ul{margin-top:14px}.offer li{padding-block:6px;max-width:62ch}#offer-n{margin-top:10px}
+.price{background:#fff;border-radius:var(--r);padding:26px 28px;box-shadow:var(--lift);display:grid;gap:14px}.price strong{font-size:44px;font-weight:800;line-height:1;letter-spacing:-.03em}#offer-soon:empty{display:none}#offer-soon:focus{outline:0}
+@media(max-width:760px){.offer{padding-block:44px 48px}.offer .wrap{grid-template-columns:minmax(0,1fr)}}

@@ -2,7 +2,7 @@
 
 **See your site the way a first-time visitor sees it, and find out how to fix it.**
 
-Second Look is a free tool that checks a website for common design and usability problems. It gives the site a health score, explains each problem in plain words, and gives you a prompt to paste into an AI such as Claude, Gemini or ChatGPT. If you're not using AI, you get a to-do list in plain words instead.
+Second Look is a free tool that checks a website, up to 3 pages at a time, for common design and usability problems. It gives the site a health score, explains each problem in plain words, and gives you a prompt to paste into an AI such as Claude, Gemini or ChatGPT. If you're not using AI, you get a to-do list in plain words instead.
 
 **[Try Second Look](https://second-look.pivot-labs.workers.dev)** (free, no sign-up)
 
@@ -48,7 +48,7 @@ A seventh character, Ziggy, suggests ways to make a site feel livelier. Those id
 - **Feedback in a voice you can hear.** The same finding is written four ways, because "contrast ratio" helps one person and puts off another.
 - **Characters with jobs, used lightly.** They make the areas easy to remember, and stay out of the way of the advice.
 - **Honest about its limits.** Anything that couldn't be checked is listed, not counted as a pass. The report reminds you that two sets of eyes are better than one.
-- **Private by design.** The server doesn't save the websites you check. Your last report, and who you say your site is for, stay in your own browser. Only a message you choose to send us is saved.
+- **Private by design.** The server doesn't save the websites you check. Your last report, and who you say your site is for, stay in your own browser. The server saves only the messages you choose to send, and daily totals of how often its offer to check more pages is seen and clicked.
 
 ![A suggestion about images with no description, opened to show why it matters, how to fix it and where it was found](docs/images/suggestion.jpg)
 

@@ -1,6 +1,7 @@
 // The only server code. It fetches public pages on the visitor's behalf, because a browser
 // isn't allowed to read other websites. It runs nothing it fetches and keeps nothing about a check.
-// The one thing it stores is a message someone chooses to send from the contact form (see `hello` below).
+// It stores two things: messages people choose to send from the contact form (see `hello` below), and daily
+// totals of how often the offer to check more pages is seen and clicked, with nothing about who (see `offer`).
 const MAX_BYTES = 4_000_000;
 const UA = 'Mozilla/5.0 (compatible; SecondLookUXChecker/1.0)';
 // Some sites, such as those made with Wix, only send their phone version to something that says it's a phone.
@@ -79,6 +80,18 @@ async function hello(request, env, ctx) {
   return Response.json({ ok: true }, { headers: { 'cache-control': 'no-store' } });
 }
 
+// ---- the offer to check more pages ----
+/** Adds one to today's total. Only the day, "seen" or "clicked", and the number are kept. */
+async function offer(request, env) {
+  if (!env.MESSAGES) return fail(501, 'no-storage');
+  if (request.headers.get('sec-fetch-site') !== 'same-origin') return fail(403, 'forbidden');
+  const raw = await request.text(); let d; try { d = raw.length < 100 && JSON.parse(raw); } catch {}
+  if (!['seen', 'clicked'].includes(d?.what)) return fail(400, 'form');
+  const day = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); // year-month-day
+  await env.MESSAGES.prepare('INSERT INTO offer_counts (day, what, total) VALUES (?, ?, 1) ON CONFLICT (day, what) DO UPDATE SET total = total + 1').bind(day, d.what).run();
+  return Response.json({ ok: true }, { headers: { 'cache-control': 'no-store' } });
+}
+
 const KINDS = { page: /html|xhtml/i, css: /css|text\/plain/i, xml: /xml|text\/plain/i };
 
 export function makeHandler({ render, allow = safeUrl } = {}) {
@@ -118,6 +131,7 @@ export function makeHandler({ render, allow = safeUrl } = {}) {
         return Response.json({ checked: urls.length, dead, unsure, seen }, { headers: { 'cache-control': 'no-store' } });
       }
       if (here.pathname === '/api/hello' && request.method === 'POST') return await hello(request, env, ctx);
+      if (here.pathname === '/api/offer' && request.method === 'POST') return await offer(request, env);
       return fail(404, 'not-found');
     } catch (e) {
       return fail(502, ['address', 'redirects', 'slow-down', 'day-limit'].includes(e.message) ? e.message : e.name === 'TimeoutError' ? 'timeout' : 'unreachable');

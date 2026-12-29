@@ -11,20 +11,22 @@
 - `public/self.js`: how to make each fix yourself, in plain words, for people who aren't using AI. Every check and idea needs an entry here.
 - `public/crew.js`: drawings of the characters. Their names and jobs are under `AREAS` in `checks.js`.
 - `public/_headers`: the security rules sent with each page.
-- `worker.js`: the small server. It fetches public pages, because a browser isn't allowed to read other websites. It keeps nothing about a check and refuses private addresses. It also takes messages from the contact form, saves them in a private database, and emails the owner a copy if that's set up.
+- `worker.js`: the small server. It fetches public pages, because a browser isn't allowed to read other websites. It keeps nothing about a check and refuses private addresses. It also takes messages from the contact form, saves them in a private database, and emails the owner a copy if that's set up. It also keeps daily totals for the $15 offer.
 - `wrangler.jsonc`: Cloudflare settings. The `BROWSER` binding opens sites built with JavaScript.
 - `dev-server.mjs`: runs the tool on your own computer.
 
 ## Tests
 
-Both need Playwright installed globally (`npm install -g playwright`, then `npx playwright install chromium`).
+They need Playwright installed globally (`npm install -g playwright`, then `npx playwright install chromium`).
 
 - `node test/run.mjs`: the whole flow, against the made-up websites in `test/sites/`.
+- `node test/offer.mjs`: the 3-page limit, and the $15 offer and its totals.
 - `node test/planted.mjs`: wording rules, phone settings, and small pages with one planted problem each. A careful version of the same page must not be flagged.
 
 ## Choices worth knowing
 
-- **Full check or quick overview.** Up to 3 pages is a full check, where every page that needs it is opened in Cloudflare's browser. Up to 20 is a quick overview, where only the home page is. `CLOSELY` in `app.js` sets the number.
+- **3 pages at a time.** `MAX_PAGES` in `app.js` sets how many pages a free check covers. Up to `CLOSELY` pages is a full check, where every page that needs it is opened in Cloudflare's browser. If `MAX_PAGES` is raised above that, bigger checks become a quick overview, where only the home page is.
+- **The $15 offer is a test.** Nothing is for sale yet. The button says "Coming soon", and `offer()` in `worker.js` adds to a daily total of how often the offer is seen and clicked. Nothing about the visitor or their website is sent or kept.
 - **Page finding.** Up to 200 pages are listed, from links and the site map.
 - **Missing scores.** An area shows no score when under 70% of it could be measured. There's no overall score when under 80% of everything could be.
 - **Phone version.** Pages are also requested the way a phone would, because some website builders send phones a different page.
