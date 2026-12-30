@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 const pretty = (u) => { const x = new URL(u); return x.hostname.replace(/^www\./, '') + (x.pathname === '/' ? '' : decodeURI(x.pathname).replace(/\/$/, '')); };
-const RULES = 9; // raise this when a change to the checks or the scoring would move people's scores, so old and new ones aren't compared
+const RULES = 10; // raise this when a change to the checks or the scoring would move people's scores, so old and new ones aren't compared
 // A free check covers MAX_PAGES pages. While that is no more than CLOSELY, every check is a full check. OFFER_PAGES is what the paid offer would cover.
 const MAX_PAGES = 3, OFFER_PAGES = 20, CLOSELY = 3, LISTED = 200, SITEMAPS = 12, MANY = 5, TOP = 3;
 const number = (n) => n.toLocaleString('en');
@@ -178,7 +178,7 @@ function wording() {
 document.querySelectorAll('[data-how]').forEach((box) => {
   box.innerHTML = [['ai', 'With AI'], ['hand', 'Without AI']].map(([k, t]) => `<label><input type="radio" name="how-${box.dataset.how}" value="${k}"><span>${t}</span></label>`).join('');
   const mark = () => document.querySelectorAll('[data-how] input').forEach((i) => (i.checked = (i.value === 'hand') === hand)); mark();
-  box.onchange = (e) => { hand = e.target.value === 'hand'; store.set('sl-how', e.target.value); mark(); if (report) { copiedText = ''; update(); $('copied').textContent = ''; } };
+  box.onchange = (e) => { hand = e.target.value === 'hand'; store.set('sl-how', e.target.value); mark(); if (report) { copiedText = ''; update(); copySaid(''); } };
 });
 /** The coach opens with what's working, using only checks that ran and passed. */
 function strengths() {
@@ -198,13 +198,14 @@ function saveReport() {
   // Very large reports may not fit, so keep fewer examples of each problem.
   if (!put(report) && !put({ ...report, findings: report.findings.map((f) => ({ ...f, hits: f.hits.slice(0, 40) })) })) try { localStorage.removeItem('sl-report'); } catch {}
 }
-function openSaved(s) { const p = saved('sl-pages'); report = s.report; home = report.home; found = p?.home === home ? p.found : []; total = p?.total || found.length; more = !!p?.more; $('pick-note').textContent = p?.note || ''; judge = new Set(s.judge); draw(new Set(s.picks), new Set(s.liked)); }
+const noteOf = (p) => (p?.note || '').replace(/The first \d are picked\. /, ''); // notes saved before 2026-12-30 had this in them
+function openSaved(s) { const p = saved('sl-pages'); report = s.report; home = report.home; found = p?.home === home ? p.found : []; total = p?.total || found.length; more = !!p?.more; $('pick-note').textContent = noteOf(p); judge = new Set(s.judge); draw(new Set(s.picks), new Set(s.liked)); }
 /** After a reload, go back to the screen the person was on. On a new visit, offer the last report. */
 function resume(was) {
   try {
     const s = saved('sl-report'), p = saved('sl-pages');
     if (was?.s === 'report' && s && s.at === was.id) { history.replaceState(was, ''); openSaved(s); return returnTo(s.at); }
-    if (/report|pick/.test(was?.s) && p?.found.length && p.home === was.home) { home = p.home; found = p.found; total = p.total || found.length; more = !!p.more; $('pick-note').textContent = p.note; step('pick', true); drawPages(); return show('pick'); }
+    if (/report|pick/.test(was?.s) && p?.found.length && p.home === was.home) { home = p.home; found = p.found; total = p.total || found.length; more = !!p.more; $('pick-note').textContent = noteOf(p); step('pick', true); drawPages(); return show('pick'); }
   } catch (e) { console.warn('could not reopen the saved report', e); report = null; ['sl-report', 'sl-pages'].forEach((k) => store.set(k, 'null')); show('start'); }
   offerLast();
 }
@@ -301,7 +302,7 @@ $('ask').addEventListener('submit', async (e) => {
     found.forEach((f, i) => (f.on = i < CLOSELY));
     $('pick-note').textContent = p.empty ? 'This site builds its pages with JavaScript, and we couldn’t load the finished version. You can still add pages by address, but they may not be checkable.'
       : found.length === 1 ? 'We only found the home page. If your site has more, add them below.'
-        : `We found ${more ? 'more than ' : ''}${number(total)} pages from your menu, links and site map${total > LISTED ? `, and list the first ${LISTED} here` : ''}. ${found.length > CLOSELY ? `The first ${CLOSELY} are picked. ` : ''}Similar pages usually share the same problems, so one of each kind is enough.`;
+        : `We found ${more ? 'more than ' : ''}${number(total)} pages from your menu, links and site map${total > LISTED ? `, and list the first ${LISTED} here` : ''}. Similar pages usually share the same problems, so one of each kind is enough.`;
     report = null; $('add-err').textContent = $('add-note').textContent = ''; drawPages(); step('pick'); savePages(); show('pick');
   } catch (x) { err(notPublic(url, x.message === 'private' ? 'status-401' : x.message) || reason(x.message)); }
   btn.disabled = false; btn.textContent = 'Find my pages';
@@ -339,7 +340,9 @@ function drawBatches() {
 }
 /** Brings a page into view inside the list, without moving the whole screen. */
 function scrollToPage(i) { const row = $('pages').children[i]; if (row) $('pages').scrollTop += row.getBoundingClientRect().top - $('pages').getBoundingClientRect().top; }
-function countPages() { drawBatches(); const n = found.filter((f) => f.on).length; $('scan').disabled = !n || n > MAX_PAGES; $('kind-tip').textContent = !n || n > MAX_PAGES || found.length <= CLOSELY ? '' : n <= CLOSELY ? 'This will be a full check: every page is read completely, at laptop, tablet and phone size.' : 'This will be a quick overview: only the home page is read completely, so some findings on the others may be missed.'; $('scan').textContent = !n ? 'Pick at least one page' : n > MAX_PAGES ? `Pick ${MAX_PAGES} or fewer (${n} picked)` : `Check ${plural(n, 'page')}`; }
+/** Why the button won't start a check yet, if it won't. The button stays reachable, so everyone can find out. */
+const blocked = () => { const n = found.filter((f) => f.on).length; return !n ? 'No pages are picked. Tick at least one above.' : n > MAX_PAGES ? `${n} pages are picked. You can check ${MAX_PAGES} at a time, so untick ${n - MAX_PAGES === 1 ? 'one' : n - MAX_PAGES} above.` : ''; };
+function countPages() { drawBatches(); const n = found.filter((f) => f.on).length, stop = blocked(); $('scan').setAttribute('aria-disabled', String(!!stop)); $('kind-tip').classList.toggle('stop', !!stop); $('pick-now').textContent = found.length > CLOSELY && n === CLOSELY && found.slice(0, CLOSELY).every((f) => f.on && !f.done) ? `The first ${CLOSELY} are picked.` : ''; $('kind-tip').textContent = stop || found.length <= CLOSELY ? stop : n <= CLOSELY ? 'This will be a full check: every page is read completely, at laptop, tablet and phone size.' : 'This will be a quick overview: only the home page is read completely, so some findings on the others may be missed.'; $('scan').textContent = !n ? 'Pick at least one page' : n > MAX_PAGES ? `Pick ${MAX_PAGES} or fewer (${n} picked)` : `Check ${plural(n, 'page')}`; }
 $('pages').onchange = (e) => { found[e.target.dataset.i].on = e.target.checked; countPages(); };
 $('batches').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const three = 'three' in b.dataset && nextThree(); found.forEach((f, i) => (f.on = three ? three.includes(f) : i >= +b.dataset.from && i < +b.dataset.to)); drawPages(); scrollToPage(three ? found.indexOf(three[0]) : +b.dataset.from); };
 // After a full check the next set is another full check, and after an overview it's another overview.
@@ -368,11 +371,12 @@ $('add').onsubmit = (e) => {
     old.on = true; $('more').value = ''; drawPages(); return scrollToPage(n);
   }
   total++; found.push({ url: E.normalize(u.href), label: '', where: 'you', on: true });
+  $('add-note').textContent = `Added as number ${found.length} on your list.`;
   $('more').value = ''; drawPages(); $('pages').lastElementChild.scrollIntoView({ block: 'nearest' });
 };
 
 // ---- 3. check ----
-$('scan').onclick = () => check(false);
+$('scan').onclick = () => { const stop = blocked(); if (!stop) return check(false); $('kind-tip').textContent = ''; setTimeout(() => ($('kind-tip').textContent = blocked()), 50); }; // said again for anyone who presses it
 // With CLOSELY pages or fewer, each one is opened with its scripts running (a full check). Otherwise only the home page is, to spare the free allowance (a quick overview).
 /** A copy of the page with its styles and without its scripts, ready to measure. */
 async function copyOf(p) {
@@ -434,6 +438,8 @@ async function check(fromReport) {
   if (me !== run) return;
   marks.forEach((v, f) => (f.done = v)); // only once the report is ready, so nothing is marked without results
   if (pages.length) copies.clear(); fresh.forEach((v, k) => copies.set(k, v));
+  // A script file that's missing can't handle a link. One we couldn't open might.
+  await E.readScripts(pages, (u) => load(u, 'js').then((r) => r.text, (x) => (/^(type|status-4(04|10))$/.test(x.message) ? '' : null))); if (me !== run) return;
   const { findings, good, checks, ideas, jumps } = E.combine(pages, home, { dead, unsure, tested, untested: links.length - tested });
   report = {
     id, rules: RULES, home, asked: list.map((f) => f.url), findings, good, checks, ideas, skipped, total: Math.max(total, found.length), more, pages: pages.map((p) => ({ url: p.url, title: p.title })),
@@ -472,7 +478,7 @@ function draw(chosen, ideas) {
   $('opening').classList.toggle('alone', !top.length); $('scorecard').hidden = !pages.length;
   document.querySelectorAll('.door').forEach((d) => (d.open = d.id === 'd-areas' && !top.length)); // with nothing to fix, the good news is in there
   const n = (k) => by(k).length, ideaCount = report.ideas?.offer.length || 0;
-  $('d-rest').hidden = !rest.length; $('rest-n').textContent = [n('critical') && `${n('critical')} critical`, n('nice') && `${n('nice')} nice to have`, n('call') && `${n('call')} that ${n('call') === 1 ? 'is' : 'are'} your call`].filter(Boolean).join(', ') + '. Come back to these when you’re ready.';
+  $('d-rest').hidden = !rest.length; $('rest-n').textContent = [n('critical') && `${n('critical')} critical`, n('nice') && `${n('nice')} nice to have`, n('call') && `${n('call')} that ${n('call') === 1 ? 'is' : 'are'} your call`].filter(Boolean).join(', ') + (n('critical') ? `. After your first 3, do the critical ${n('critical') === 1 ? 'one' : 'ones'} next.` : '. Come back to these when you’re ready.');
   $('dyn-n').textContent = ideaCount ? `${plural(ideaCount, 'optional idea')} from Ziggy.` : 'You already have everything on our list.';
   const left = found.length ? unchecked().length : 0;
   $('again').hidden = found.length < 2 && !report.id; $('choose').hidden = $('or-back').hidden = found.length < 2; $('then').hidden = !report.id; // a sample report has no id and can't be run again
@@ -583,9 +589,9 @@ const startAt = () => ($('first').hidden ? Object.keys(PRIORITIES).map((k) => 'g
 function update() {
   wording(); track(); easy(); saveReport();
   document.querySelectorAll('[data-group]').forEach((b) => { const ids = listed(b.dataset.group); b.innerHTML = `${ids.every((i) => picks.has(i)) ? 'Untick these' : 'Tick all of these'}<span class="sr">: ${PRIORITIES[b.dataset.group].name}</span>`; });
-  const old = $('out').value; $('out').value = hand ? writeList() : writePrompt(); $('copy').disabled = !picks.size && !judge.size && !liked.size;
+  const old = $('out').value; $('out').value = hand ? writeList() : writePrompt(); $('copy').disabled = $('copy-top').disabled = !picks.size && !judge.size && !liked.size;
   $('count').textContent = `${plural(picks.size, 'fix', 'fixes')}${liked.size ? ` and ${plural(liked.size, 'idea')}` : ''} ${word('on')}`;
-  if (old !== $('out').value) $('copied').textContent = old && old === copiedText ? `${word('Out')} has changed, so copy it again.` : '';
+  if (old !== $('out').value) copySaid(old && old === copiedText ? `${word('Out')} has changed, so copy it again.` : '');
   // The same fixes, in the same order and with the same numbers, as in the prompt text.
   const mine = report.findings.filter((f) => picks.has(f.id)), first = startAt();
   const ideas = (report.ideas?.offer || []).filter((i) => liked.has(i.id));
@@ -655,7 +661,9 @@ let whomHome = '';
 $('whom').oninput = () => { if (report.id) store.set('sl-whom', JSON.stringify({ home: report.home, text: $('whom').value })); update(); };
 $('judge').onchange = (e) => { e.target.checked ? judge.add(e.target.value) : judge.delete(e.target.value); update(); };
 
-$('copy').onclick = async () => { try { await navigator.clipboard.writeText($('out').value); copiedText = $('out').value; const left = report.findings.filter((f) => CHECKS[f.id].pri === 'critical' && !picks.has(f.id)).length; $('copied').textContent = `Copied. ${hand ? 'Paste it into your notes or an email, work through it' : 'Paste it into your AI, make the changes'}, then come back and check again.${left ? ` ${left === 1 ? '1 more critical fix is' : `${left} more critical fixes are`} waiting, and we’ll pick the next ones for you then.` : ''}`; } catch { $('out').focus(); $('out').select(); $('copied').textContent = 'Your browser blocked copying. The text is selected, so copy it by hand.'; } };
+const copySaid = (t) => ($('copied').textContent = $('copied-top').textContent = t);
+async function copyOut(said) { try { await navigator.clipboard.writeText($('out').value); copiedText = $('out').value; const left = report.findings.filter((f) => CHECKS[f.id].pri === 'critical' && !picks.has(f.id)).length; copySaid(''); $(said).textContent = `Copied. ${hand ? 'Paste it into your notes or an email, work through it' : 'Paste it into your AI, make the changes'}, then come back and check again.${left ? ` ${left === 1 ? '1 more critical fix is' : `${left} more critical fixes are`} waiting, and we’ll pick the next ones for you then.` : ''}`; } catch { $('out').focus(); $('out').select(); $('copied').textContent = 'Your browser blocked copying. The text is selected, so copy it by hand.'; }}
+$('copy').onclick = () => copyOut('copied'); $('copy-top').onclick = () => copyOut('copied-top'); // the second one is for phones, where the first is far down
 
 function writePrompt() {
   const chosen = report.findings.filter((f) => picks.has(f.id)), asks = JUDGMENT.filter((j) => judge.has(j.id)), ideas = (report.ideas?.offer || []).filter((i) => liked.has(i.id)), whom = $('whom').value.trim().replace(/\s+/g, ' ');

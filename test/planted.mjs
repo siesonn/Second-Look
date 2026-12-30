@@ -139,6 +139,10 @@ const pages = {
   picstill: [html(OK, '<p>Hello there.</p><img src="/a.png" width="90" height="90">'), ['altMissing'], []],
   // A ticked box nobody can change says what's included.
   included: [html(OK, '<form><label><input type="checkbox" checked disabled> Orange bitters, already in it</label></form>'), [], ['prechecked']],
+  groupincluded: [html(OK, '<form><fieldset disabled><legend>Included</legend><label><input type="checkbox" checked> Orange bitters, already in it</label></fieldset></form>'), [], ['prechecked']],
+  notincluded: [html(OK, '<form><fieldset><legend>Extras</legend><label><input type="checkbox" checked> Email me offers</label></fieldset></form>'), ['prechecked'], []],
+  ...Object.fromEntries(['<a href="/call">Book a free call</a>', '<a href="/hire">Hire me</a>', '<a href="/x">Let’s work together</a>', '<a href="/x">Enquire now</a>', '<a href="/x">Get a quote</a>', '<a href="https://wa.me/15550100">Chat to order</a>', '<a href="https://m.me/rosa">Ask Rosa</a>'].map((l, i) => ['reach' + i, [html(OK, `<p>${l}</p>`).replace(/<a href="mailto.*?<\/a>/, ''), [], ['noContact']]])),
+  noreach: [html(OK, '<p><a href="/x">Quotes we love</a> <a href="/y">How we work</a> <a href="/z">Book a table</a></p>').replace(/<a href="mailto.*?<\/a>/, ''), ['noContact'], []],
   // The page's own script picks up this link. The other one goes nowhere.
   jumpscript: [html(OK, `<p><a href="#start">Quiz</a></p><script>document.querySelector('a[href="#start"]').onclick = go</script>`), [], ['lostJump']],
   jumpother: [html(OK, `<p><a href="#prices">See our prices</a></p><script>document.querySelector('a[href="#start"]')</script>`), ['lostJump'], []],

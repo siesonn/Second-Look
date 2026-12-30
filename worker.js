@@ -92,7 +92,7 @@ async function offer(request, env) {
   return Response.json({ ok: true }, { headers: { 'cache-control': 'no-store' } });
 }
 
-const KINDS = { page: /html|xhtml/i, css: /css|text\/plain/i, xml: /xml|text\/plain/i };
+const KINDS = { page: /html|xhtml/i, css: /css|text\/plain/i, xml: /xml|text\/plain/i, js: /javascript|ecmascript|text\/plain/i };
 
 export function makeHandler({ render, allow = safeUrl } = {}) {
   return async function handle(request, env = {}, ctx) {

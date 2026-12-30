@@ -4,7 +4,7 @@
 // pri: "critical" = need to have, "nice" = nice to have, "call" = your call
 // good: shown under "Already working" when the check ran and found nothing
 export const PRIORITIES = {
-  critical: { name: 'Critical', blurb: 'Fix these first. They stop people from reading, using or trusting the site.' },
+  critical: { name: 'Critical', blurb: 'Fix these next. They stop people from reading, using or trusting the site.' },
   nice: { name: 'Nice to have', blurb: 'The site works without these, but it gets easier to use with them.' },
   call: { name: 'Your call', blurb: 'Judgment calls. You know your visitors, so take these or leave them.' },
 };
@@ -176,7 +176,7 @@ export const CHECKS = {
     good: 'The keyboard focus outline hasn’t been switched off',
     pro: 'The focus outline is removed from these links, buttons or tick boxes, and nothing else about them changes when they get focus.',
     eli5: 'Some people press the Tab key instead of using a mouse. The little glowing box that shows where they are has been turned off.',
-    blunt: 'You’ve hidden the cursor for anyone who uses a keyboard. Try using your own site with only the Tab key.',
+    blunt: 'You’ve hidden the outline that shows keyboard users where they are. Try using your own site with only the Tab key.',
     coach: 'Some visitors get around with the keyboard. Bring back the outline that shows where they are, and they can find their way too.',
     why: 'People who can’t use a mouse need to see which link or button is selected. Without that, they’re working blind.',
     fix: 'Remove the rule that sets outline: none on :focus, or add a clear :focus-visible style, such as a 3px outline that contrasts with the background.',
@@ -487,8 +487,8 @@ export const CHECKS = {
     pro: 'At 820px wide, the width of an iPad held upright, part of the page or a row of links extends past the edge. A row that scrolls sideways gives little sign that there’s more, so people may miss what’s hidden.',
     eli5: 'On an iPad, some things are hiding past the edge, like books pushed off the end of a shelf. You have to slide over to find them.',
     blunt: 'On an iPad, some of this is off the screen. Most people won’t think to slide sideways, so for them it isn’t there.',
-    coach: 'This works on a laptop, and it’s close on a tablet too. Let the row wrap onto a second line and everything will be in view.',
-    why: 'People choose from what they can see. A page they don’t know about is a page they never open.',
+    coach: 'Tablet visitors are missing a little of what you made. Let a long row wrap onto a second line, or let a wide piece shrink, and everything will be in view.',
+    why: 'People choose from what they can see. If a link or part of the page is past the edge, many will never know it’s there.',
     fix: 'Between about 600px and 1100px wide, let rows of tabs or links wrap onto a second line (flex-wrap: wrap), or make them smaller so they all fit. Let anything else that sticks out shrink with max-width: 100%. If a row has to scroll sideways, make that obvious, for example with an arrow or a faded edge.',
     done: 'At 820px wide every tab and link in the row is in view, and the page scrolls only up and down.', ref: 'Plan for each screen size',
   },

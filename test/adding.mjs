@@ -33,8 +33,8 @@ await p.fill('#url', 'http://127.0.0.1:8821/'); await p.click('#ask .go'); await
 await add('/p1'); assert.equal(await said('add-note'), 'That page is already picked. It’s number 2 on your list.'); assert.equal(await picked(), '11100');
 await p.locator('#pages input').nth(1).uncheck(); await add('http://127.0.0.1:8821/p1#blue'); assert.match(await said('add-note'), /already on your list, so we picked it for you\. It’s number 2\. The part after the # /); assert.equal(await picked(), '11100');
 await add('/p2?color=blue'); assert.match(await said('add-note'), /already picked.*after the \? /); if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/already.png` });
-// A new page is added without a message, and the old message goes away.
-await add('/p9'); assert.equal(await said('add-note'), ''); assert.equal(await picked(), '111001');
+// A new page is added with its number, and the old message goes away.
+await add('/p9'); assert.equal(await said('add-note'), 'Added as number 6 on your list.'); assert.equal(await picked(), '111001');
 await add('https://other.example/'); assert.match(await said('add-err'), /different website/); await p.fill('#more', CLAUDE); assert.match(await said('add-err'), /inside Claude/); await p.click('#add button'); assert.match(await said('add-err'), /inside Claude/); assert.equal(await picked(), '111001');
 await p.fill('#more', '/p3'); assert.equal(await said('add-err'), '');
 await add('/p3#x'); for (const w of [1280, 390, 320]) { await p.setViewportSize({ width: w, height: 850 }); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), w); if (process.env.SHOTS && w === 390) await p.locator('#add').screenshot({ path: `${process.env.SHOTS}/already-m.png` }); }
