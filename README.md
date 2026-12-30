@@ -27,12 +27,12 @@ People building their own website, especially with help from AI, who don't have 
 
 ## What it checks
 
-Second Look looks for 57 common problems. Each scored area has a character with a job.
+Second Look looks for 58 common problems. Each scored area has a character with a job.
 
 | Area | Who checks it | Some of what they look for |
 |---|---|---|
 | Accessibility | Iris | Faint or tiny text, images with no description, things a keyboard or screen reader can't use |
-| Phones | Pip | Pages that don't fit a small screen, or are hard to read and tap |
+| Phones and tablets | Pip | Pages that don't fit a phone or tablet, or are hard to read and tap |
 | Finding things | Scout | Dead ends, and links that don't say where they go |
 | Clear content | Fuzz | Words that cover each other, long walls of text, leftover placeholder text |
 | Consistent look | Otto and Dot | Menus, fonts and buttons that change from page to page |
@@ -54,7 +54,7 @@ A seventh character, Ziggy, suggests ways to make a site feel livelier. Those id
 
 ## What it can't check
 
-- **Two sets of eyes are better than one.** Second Look checks for 57 common problems, but no tool catches everything, so look through your site yourself too.
+- **Two sets of eyes are better than one.** Second Look checks for 58 common problems, but no tool catches everything, so look through your site yourself too.
 - **It can't judge taste or meaning**, such as whether your main message is clear or your image descriptions are right. It offers those as questions for your AI instead.
 - **It can't measure text over a photo or video.** It points those spots out for you to look at.
 - **It only sees public pages**, not anything behind a login.
