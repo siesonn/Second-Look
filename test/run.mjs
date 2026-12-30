@@ -21,7 +21,7 @@ async function scan(port, path, shot) {
 const bad = await scan(8803, '/bad/'); console.log('bad :', bad.ids.join(' '));
 for (const id of 'contrast altMissing noName noLabel zoomBlocked overflow brokenLinks lorem notHttps soundAutoplay focusHidden noH1 landmarks vagueLinks deadHref tinyText altPoor lang metaDesc dupTitle noHome prechecked vagueButtons pressure tapTiny'.split(' ')) assert.ok(bad.ids.includes(id), 'missed ' + id);
 // The report opens with three fixes, ticked, and everything else closed. No suggestion is listed twice.
-assert.equal(bad.opened.h, 'Start with these 3 fixes'); assert.equal(bad.opened.first.length, 3); assert.ok(bad.opened.first.every((x) => /true$/.test(x))); assert.deepEqual(bad.opened.doors, []);
+assert.match(bad.opened.h, /^Your score is \d+ out of 100, [A-Z][a-z ]+\. Start with these 3 fixes$/); assert.equal(bad.opened.first.length, 3); assert.ok(bad.opened.first.every((x) => /true$/.test(x))); assert.deepEqual(bad.opened.doors, []);
 { const all = await bad.p.$$eval('.item > [data-pick]', (l) => l.map((x) => x.dataset.pick)); assert.deepEqual([...all].sort(), [...bad.ids].sort()); assert.equal(await bad.p.locator('.item > [data-pick]:checked').count(), 3); }
 assert.equal(bad.findings.find((f) => f.id === 'contrast').hits.length, 1); assert.ok(bad.limits.overImage >= 1);
 await bad.p.locator('[data-id=contrast] summary').click(); await bad.p.locator('[data-id=contrast] [data-show]').first().click(); await bad.p.waitForSelector('.view i');
