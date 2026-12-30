@@ -662,7 +662,8 @@ function writePrompt() {
   if (!chosen.length && !asks.length && !ideas.length) return 'Tick at least one suggestion above, and your prompt will appear here.';
   const out = [`I'm improving my website, ${report.home}. ${chosen.length ? `A UX check of ${plural(report.pages.length, 'page')} found ${chosen.length === 1 ? 'the problem below. Please fix it' : 'the problems below. Please fix them, starting at the top'}.` : ideas.length ? 'Please help me make it feel more dynamic.' : 'Please review it for me.'}`,
     ...(whom ? ['', `Who my site is for: ${whom}`, 'Keep these people in mind when you suggest wording, design or anything else.'] : []), '',
-    'How to work:', '- If you can’t see or edit my site’s code, tell me which files or pages to paste first.',
+    'How to work:', ...(chosen.length || ideas.length ? ['- First, keep a copy of my site as it is now, somewhere you won’t change it, and tell me how to go back to it. If you can’t make one, tell me how, and wait until I say it’s done.'] : []),
+    '- If you can’t see or edit my site’s code, tell me which files or pages to paste first.',
     '- Keep my design, brand colors, wording and features the same except where a fix' + (ideas.length ? ' or idea' : '') + ' needs a change.',
     '- When a problem appears on many pages, fix it once in the shared code (template, component or stylesheet).',
     '- Open and look at each page below yourself first, at laptop, tablet and phone size. If you can’t open them, ask me for screenshots.',
@@ -687,7 +688,7 @@ function writePrompt() {
     `It catches many common problems, but not everything.${report.limits.unfinished > 0 ? ' It also couldn’t read some of these pages completely, so look at them with extra care.' : ''} Look over each page as a first-time visitor would and tell me about anything obvious that isn’t listed above, especially things that cover or run into each other${judge.has('message') ? '' : ', and a main message that doesn’t say what this is or who it’s for'}. Say which page and what size you saw it at. Don’t change these yet. Let me choose.`,
     'Pages to look at:', ...report.pages.map((p) => `- ${p.url}`));
   if (asks.length) out.push('', '## Also review', 'These need your judgment. Don’t change anything yet. Tell me what you see, why it matters and what you suggest, and let me choose.', ...asks.map((a) => `- ${a.ask}`));
-  if (chosen.length || ideas.length) out.push('', 'When you finish, list each numbered item with what you changed and where, anything you skipped and why, and what I should check myself on a phone and with the Tab key.');
+  if (chosen.length || ideas.length) out.push('', 'When you finish, show me what changed. For each numbered item, say where it is and what it was before and after. List anything you skipped and why, and anything you couldn’t check. Then tell me what to check myself on a phone and with the Tab key.');
   return out.join('\n');
 }
 
@@ -696,6 +697,7 @@ function writeList() {
   const chosen = report.findings.filter((f) => picks.has(f.id)), looks = JUDGMENT.filter((j) => judge.has(j.id)), ideas = (report.ideas?.offer || []).filter((i) => liked.has(i.id));
   if (!chosen.length && !looks.length && !ideas.length) return 'Tick at least one suggestion above, and your to-do list will appear here.';
   const out = [`To-do list for ${report.home}`, `From a Second Look check of ${plural(report.pages.length, 'page')}.`];
+  if (chosen.length || ideas.length) out.push('', 'Before you start, save a copy of your site, or of each page you’ll change, so you can go back if something goes wrong.');
   let n = 0;
   if (chosen.length) out.push('', 'FIXES, MOST IMPORTANT FIRST');
   for (const f of chosen) {
